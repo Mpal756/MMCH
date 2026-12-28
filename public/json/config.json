@@ -1,0 +1,74 @@
+{
+  "appVersion": "v41",
+  "storageKeys": {
+    "local": "mmch_coop_db_v41",
+    "indexedDbName": "MMCH_Coop_Enterprise_DB_v41",
+    "indexedDbKey": "main_db_v41",
+    "sessionUser": "mmch_logged_user_v41"
+  },
+  "societyInfo": {
+    "name": "Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited",
+    "subline": "Reg. No. - 19/27-1-83 | Malda | Email: mmchmaldaeccs83@gmail.com",
+    "shortName": "MMCH Cooperative",
+    "location": "Malda, West Bengal",
+    "registrationNumber": "19/27-1-83"
+  },
+  "assets": {
+    "logoJpeg": "./img/logo.jpeg",
+    "logoPng": "./img/logo.png",
+    "logoSvg": "./img/logo.svg",
+    "photoPlaceholder": "./img/photo-placeholder.svg",
+    "signPlaceholder": "./img/sign-placeholder.svg"
+  },
+  "defaultRates": {
+    "loanYearlyPct": 12,
+    "delayExtraMoPct": 1,
+    "savingsYearlyPct": 4,
+    "tfYearlyPct": 6,
+    "rdYearlyPct": 7,
+    "fdYearlyPct": 8
+  },
+  "defaultFyOpening": {
+    "fyLabel": "2026-2027",
+    "openDate": "01-04-2026",
+    "openCash": 0,
+    "openUpi": 0,
+    "openBank": 0,
+    "openFixedAssets": 0
+  },
+  "financialYearRange": {
+    "startYear": 2022,
+    "endYear": 2035
+  },
+  "governanceRules": {
+    "fixedTfAmount": 500,
+    "defaultShareWhenZero": 10,
+    "loanShareAllotmentPct": 10,
+    "dormancyMonthsThreshold": 9,
+    "dormancyDaysThreshold": 270,
+    "maxStandardUsers": 2
+  },
+  "defaultUsers": [
+    {
+      "role": "ADMIN",
+      "name": "Administrator",
+      "userId": "admin",
+      "pass": "admin123",
+      "locked": false
+    },
+    {
+      "role": "USER",
+      "name": "Operator User 1",
+      "userId": "user1",
+      "pass": "user123",
+      "locked": false
+    },
+    {
+      "role": "USER",
+      "name": "Operator User 2",
+      "userId": "user2",
+      "pass": "user234",
+      "locked": false
+    }
+  ]
+}

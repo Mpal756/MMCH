@@ -1,0 +1,31 @@
+{
+  "name": "Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited",
+  "short_name": "MMCH Cooperative",
+  "description": "Accounting, Member Management, RD/FD, Loan Sanction & Audit System (v41)",
+  "start_url": "../index.html",
+  "scope": "../",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1e3a8a",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    {
+      "src": "../img/logo-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "../img/logo-256.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "../img/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

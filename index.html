@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MMCH Employees Credit Cum Consumer Cooperative Society Ltd. - Accounting &amp; RD/FD System (v41)</title>
+    <meta name="description" content="Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited - Accounting, Member Register, RD/FD, Loans, Vouchers &amp; Final Accounts System (v41).">
+    <meta property="og:title" content="MMCH Employees Credit Cum Consumer Cooperative Society Ltd. - Accounting &amp; RD/FD System">
+    <meta property="og:description" content="Cooperative society accounting, member management, RD/FD deposits, loans, vouchers, ledgers, and audit reports.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#1e3a8a">
+    <meta name="application-name" content="MMCH Cooperative Accounting">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MMCH Cooperative">
+    <link id="dynamicFavicon" rel="icon" type="image/png" href="./img/favicon.png">
+    <link rel="shortcut icon" href="./img/favicon.ico">
+    <link id="dynamicAppleIcon" rel="apple-touch-icon" href="./img/logo-256.png">
+    <link id="dynamicWebManifest" rel="manifest" href="./json/manifest.json">
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+<!-- DEDICATED PRINT OVERLAY STAGE -->
+<div id="printOverlayContainer" aria-hidden="true"></div>
+
+<!-- AUDIT-ONLY TOP NOTICE BAR -->
+<div class="audit-only-banner no-print">
+    AUDIT &amp; GOVERNANCE NOTICE: Save options are available across all logins; Update/Edit options remain strictly under Administrator (Admin).
+</div>
+
+<!-- SIDEBAR BACKDROP & DRAWER -->
+<div id="sidebarBackdrop" class="no-print" onclick="toggleSidebar(false)"></div>
+<aside id="sidebar" class="no-print" aria-label="Main Navigation Sidebar">
+    <div class="sidebar-head">
+        <strong>MMCH Cooperative Menu</strong>
+        <button type="button" class="sidebar-close" onclick="toggleSidebar(false)" aria-label="Close Menu">✕</button>
+    </div>
+    <div class="sidebar-fy-box">
+        <label for="navFySelect">FY:</label>
+        <select id="navFySelect" class="fy-select-dropdown" onchange="onFinancialYearDropdownChange(this.value)"></select>
+    </div>
+    <div class="sidebar-nav">
+        <button class="active" onclick="switchTab('dashboard', this); toggleSidebar(false);"><span>1. Dashboard</span></button>
+        <button onclick="switchTab('members', this); toggleSidebar(false);"><span>2. Member Registration & Approval</span></button>
+        <button onclick="switchTab('memberRegisterBook', this); toggleSidebar(false);"><span>3. Member Register</span></button>
+        <button onclick="switchTab('rdfdSection', this); toggleSidebar(false);"><span>4. RD & FD Accounts & Certificates</span></button>
+        <button onclick="switchTab('loanSection', this); toggleSidebar(false);"><span>5. Loans & Admin Approval</span><span id="pendingBadge" style="background:#dc2626;color:#fff;padding:1px 6px;border-radius:10px;font-size:0.72rem;display:none;">0</span></button>
+        <button onclick="switchTab('officeStaffSection', this); toggleSidebar(false);"><span>5B. Cooperative Office Staff</span></button>
+        <button onclick="switchTab('demandSheet', this); toggleSidebar(false);"><span>6. Monthly Interest & Demand</span></button>
+        <button onclick="switchTab('voucher', this); toggleSidebar(false);"><span>7. Receipt & Payment Vouchers</span></button>
+        <button onclick="switchTab('disbursementWindow', this); toggleSidebar(false);"><span>8. Disbursement Approval & Intimation</span><span id="disbPendingBadge" style="background:#f59e0b;color:#0f172a;padding:1px 6px;border-radius:10px;font-size:0.72rem;display:none;">0</span></button>
+        <button onclick="switchTab('cashbook', this); toggleSidebar(false);"><span>9. Cash, UPI & Bank Book</span></button>
+        <button onclick="switchTab('memberLedger', this); toggleSidebar(false);"><span>10. Personal Ledger</span></button>
+        <button onclick="switchTab('loanStatement', this); toggleSidebar(false);"><span>11. Personal Loan Statement & NOC</span></button>
+        <button onclick="switchTab('generalLedger', this); toggleSidebar(false);"><span>12. General Ledger</span></button>
+        <button onclick="switchTab('societyDocumentsTab', this); toggleSidebar(false);"><span>13. Society Documents & Audit Vault</span></button>
+        <button id="adminFinalAccountsBtn" onclick="switchTab('finalAccountsTab', this); toggleSidebar(false);" style="display: none; color: #fde047;"><span>14. Final Accounts & Balance Sheet</span></button>
+        <button id="adminTabBtn" onclick="switchTab('userMgmt', this); toggleSidebar(false);" style="display: none; color: #38bdf8;"><span>15. Admin Settings & Two-User Access</span></button>
+    </div>
+    <div class="sidebar-foot">
+        <button type="button" class="btn btn-danger" style="width: 100%; padding: 0.55rem;" onclick="logout()">Logout</button>
+    </div>
+</aside>
+
+<!-- NON-BLOCKING TOAST NOTIFICATION -->
+<div id="appToast" role="status" aria-live="polite"></div>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+    <div class="login-box">
+        <img class="society-logo login-logo app-logo-img" src="./img/logo.jpeg" alt="MMCH Cooperative Logo">
+        <h1 class="app-society-name">Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited</h1>
+        <p class="reg-no">Reg. No. - 19/27-1-83 | Malda</p>
+        <div id="loginError" class="error-msg">Invalid User ID or Password!</div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Login User ID</label>
+                <input type="text" id="loginId" placeholder="Enter Login User ID" required autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPass" placeholder="Enter Password" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.72rem; font-size: 0.95rem;">Sign In</button>
+        </form>
+    </div>
+</div>
+
+<!-- MAIN APPLICATION -->
+<div id="mainApp">
+    <header>
+        <div class="brand-wrap">
+            <button type="button" id="sidebarToggleBtn" class="hamburger-btn no-print" onclick="toggleSidebar()" aria-label="Open Navigation Menu" title="Open Navigation Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <img class="society-logo header-logo app-logo-img" src="./img/logo.jpeg" alt="MMCH Cooperative Logo">
+            <div class="title-area">
+                <h1 class="app-society-name">Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited</h1>
+                <p id="headerRateBanner">Reg. No. - 19/27-1-83 | Clean Start (v41) | TF Fixed ₹500 | Auto Unpaid Loan Prin & Calculated Loan Int</p>
+            </div>
+        </div>
+        <div class="user-bar">
+            <span>User: <strong id="currentUserDisplay"></strong></span>
+            <span class="role-pill" id="currentRoleDisplay"></span>
+            <button type="button" id="headerInstallDesktopBtn" class="btn btn-warning btn-xs no-print" style="display:none;" onclick="openDesktopShortcutModal()" title="Admin Only: Create Desktop Icon & Browser Shortcut with Society Logo">Desktop Icon</button>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- 1. DASHBOARD -->
+        <div id="dashboard" class="tab-content active">
+            <div class="grid-6">
+                <div class="summary-box">
+                    <h3>Cash in Hand (Incl. Prev FY)</h3>
+                    <p id="dash-cash">₹ 0.00</p>
+                </div>
+                <div class="summary-box" style="border-color: #7c3aed;">
+                    <h3>UPI Balance (Incl. Prev FY)</h3>
+                    <p id="dash-upi" style="color: #7c3aed;">₹ 0.00</p>
+                </div>
+                <div class="summary-box" style="border-color: #2563eb;">
+                    <h3>Bank Balance (Incl. Prev FY)</h3>
+                    <p id="dash-bank" style="color: #2563eb;">₹ 0.00</p>
+                </div>
+                <div class="summary-box" style="border-color: #0d9488;">
+                    <h3>Fixed Assets (Prev FY B/F)</h3>
+                    <p id="dash-fixed-assets" style="color: #0d9488;">₹ 0.00</p>
+                </div>
+                <div class="summary-box" style="border-color: var(--success);">
+                    <h3>Total Share Capital</h3>
+                    <p id="dash-share" style="color: var(--success);">₹ 0.00</p>
+                </div>
+                <div class="summary-box" style="border-color: #9333ea;">
+                    <h3>Total RD & FD Deposits</h3>
+                    <p id="dash-rdfd" style="color: #9333ea;">₹ 0.00</p>
+                </div>
+            </div>
+
+            <div class="grid-5" style="margin-top: 1rem;">
+                <div class="summary-box" style="border-color: var(--secondary);">
+                    <h3>Total Thrift Fund (TF + TF Int)</h3>
+                    <p id="dash-tf" style="color: var(--secondary);">₹ 0.00</p>
+                </div>
+                <div class="summary-box" style="border-color: #0284c7;">
+                    <h3>Total Savings (Sav + Sav Int)</h3>
+                    <p id="dash-savings" style="color: #0284c7;">₹ 0.00</p>
+                </div>
+                <div class="summary-box" style="border-color: var(--danger);">
+                    <h3>Total Loan Due (Prin + Unpaid Int)</h3>
+                    <p id="dash-loan" style="color: var(--danger);">₹ 0.00</p>
+                </div>
+                <div class="summary-box" style="border-color: #16a34a;">
+                    <h3>Approved / Total Members</h3>
+                    <p id="dash-memcount" style="color: #16a34a;">0 / 400+</p>
+                </div>
+                <div class="summary-box" style="border-color: #0f172a;">
+                    <h3>Total Liquid Funds (Cash+UPI+Bank)</h3>
+                    <p id="dash-liquid" style="color: #0f172a;">₹ 0.00</p>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 1.4rem;">
+                <h2>Active Financial Year (<span id="dashFyLabel">2026-2027 (26-27)</span>), Governance & Backup</h2>
+                <p id="dashRateSummary" style="font-size: 0.9rem; font-weight: 700; color: var(--primary); background: #eff6ff; padding: 0.65rem 1rem; border-radius: 6px; border: 1px solid #bfdbfe;"></p>
+                <div class="grid-3" style="margin-bottom: 0.85rem;">
+                    <div style="background:#fef2f2; border:1px solid #fecaca; padding:0.75rem; border-radius:6px; font-size:0.82rem;">
+                        <strong>9-Month Non-Transaction Rule:</strong> Accounts inactive &ge; 9 months (&ge; 270 days) up to Reference Date <strong id="dashRefDateLabel">29-11-2026</strong> are <strong>BLOCKED</strong> and <strong>Auto-Deduction is DEACTIVATED</strong>.
+                        <div style="margin-top:0.35rem;">Blocked Members: <strong id="dashBlockedCount" style="color:var(--danger);">0 of 0 members</strong></div>
+                    </div>
+                    <div style="background:#fffbeb; border:1px solid #fde68a; padding:0.75rem; border-radius:6px; font-size:0.82rem;">
+                        <strong>Save &amp; Update Policy:</strong> Every signed-in user can <strong>Save</strong> new entries across windows; <strong>Updating / Editing</strong> existing records is strictly under <strong>Admin</strong>.
+                        <div style="margin-top:0.35rem;">Pending Member Approvals: <strong id="dashPendingMemCount" style="color:#b45309;">0</strong> | Pending RD/FD: <strong id="dashPendingRdfdCount" style="color:#b45309;">0</strong></div>
+                    </div>
+                    <div style="background:#f0fdf4; border:1px solid #bbf7d0; padding:0.75rem; border-radius:6px; font-size:0.82rem;">
+                        <strong>Disbursement Approval & Intimation:</strong> Disbursements require approval by <strong>user1</strong> or <strong>Admin</strong> and post live intimations in the <strong>Disbursement Approval & Intimation</strong> window for all logins.
+                        <div style="margin-top:0.35rem;">Pending Disbursements: <strong id="dashPendingDisbCount" style="color:#15803d;">0</strong></div>
+                    </div>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:0.6rem;">
+                    <button class="btn btn-primary" onclick="runTrialBalanceAudit()">Verify Trial Balance & Field Audit</button>
+                    <button class="btn btn-secondary" onclick="exportData()">Download Full JSON Backup</button>
+                    <label class="btn btn-accent" style="margin:0; cursor:pointer;">
+                        Restore JSON Backup
+                        <input type="file" id="restoreJsonInput" accept=".json,application/json" style="display:none;" onchange="importData(this)">
+                    </label>
+                    <button id="resetSysBtn" class="btn btn-danger" onclick="resetSystem()" style="display: none;">Start Fresh / Reset Clean Data (Admin Only)</button>
+                </div>
+
+                <div class="dashboard-visual-grid">
+                    <div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:0.95rem;">
+                        <h3 style="margin:0 0 0.65rem; font-size:0.9rem; color:var(--primary);">Liquid Funds Mix (Cash / UPI / Bank)</h3>
+                        <div class="meter-row">
+                            <div class="meter-label"><span>Cash in Hand</span><span id="dashVisCashPct">0%</span></div>
+                            <div class="meter-track"><div id="dashVisCashBar" class="meter-fill" style="width:0%; background:#1e3a8a;"></div></div>
+                        </div>
+                        <div class="meter-row">
+                            <div class="meter-label"><span>UPI Balance</span><span id="dashVisUpiPct">0%</span></div>
+                            <div class="meter-track"><div id="dashVisUpiBar" class="meter-fill" style="width:0%; background:#7c3aed;"></div></div>
+                        </div>
+                        <div class="meter-row" style="margin-bottom:0;">
+                            <div class="meter-label"><span>Bank / Cheque / NEFT</span><span id="dashVisBankPct">0%</span></div>
+                            <div class="meter-track"><div id="dashVisBankBar" class="meter-fill" style="width:0%; background:#2563eb;"></div></div>
+                        </div>
+                    </div>
+
+                    <div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:0.95rem;">
+                        <h3 style="margin:0 0 0.65rem; font-size:0.9rem; color:var(--secondary);">Member Deposits vs Loan Exposure</h3>
+                        <div class="meter-row">
+                            <div class="meter-label"><span>TF + Savings + RD/FD</span><span id="dashVisDepositsVal">₹ 0.00</span></div>
+                            <div class="meter-track"><div id="dashVisDepositsBar" class="meter-fill" style="width:0%; background:#0f766e;"></div></div>
+                        </div>
+                        <div class="meter-row">
+                            <div class="meter-label"><span>Share Capital</span><span id="dashVisShareVal">₹ 0.00</span></div>
+                            <div class="meter-track"><div id="dashVisShareBar" class="meter-fill" style="width:0%; background:#16a34a;"></div></div>
+                        </div>
+                        <div class="meter-row" style="margin-bottom:0;">
+                            <div class="meter-label"><span>Loan Due (Prin + Unpaid Int)</span><span id="dashVisLoanVal">₹ 0.00</span></div>
+                            <div class="meter-track"><div id="dashVisLoanBar" class="meter-fill" style="width:0%; background:#dc2626;"></div></div>
+                        </div>
+                    </div>
+
+                    <div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:0.95rem;">
+                        <h3 style="margin:0 0 0.65rem; font-size:0.9rem; color:#92400e;">Quick Audit & Document Shortcuts</h3>
+                        <div style="display:flex; flex-direction:column; gap:0.45rem;">
+                            <button type="button" class="btn btn-primary btn-sm" onclick="switchTab('members')">Member Registration & Admin Approval</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('disbursementWindow')">Disbursement Approval & Intimation Window</button>
+                            <button type="button" class="btn btn-warning btn-sm" onclick="switchTab('societyDocumentsTab')">Society Documents (Audit Only)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. MEMBER REGISTRATION -->
+        <div id="members" class="tab-content">
+            <div class="grid-2">
+                <div class="card">
+                    <h2 id="memberFormTitle">Member Registration (Save All Logins • Update Admin Only)</h2>
+                    <p style="font-size:0.8rem; color:#dc2626; font-weight:600; margin-top:0;">
+                        Rule: Every signed-in user can <strong>Save</strong> new member registrations (Pending Admin Approval until approved by Admin). <strong>Updating / Editing</strong> existing members is strictly under <strong>Admin</strong>. Auto-Deduction TF always remains ₹500. Default Share (₹10) is active only when Previous Share is ₹0.
+                    </p>
+                    <form id="memberForm">
+                        <input type="hidden" id="memEditMode" value="NEW">
+                        <div class="grid-3">
+                            <div class="form-group">
+                                <label>Member ID *</label>
+                                <input type="text" id="memId" placeholder="e.g., MMCH-001" required onblur="autoLoadExistingMemberIfAdmin()">
+                            </div>
+                            <div class="form-group">
+                                <label>EMP ID *</label>
+                                <input type="text" id="memEmpId" placeholder="e.g., EMP-2026-101" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Full Name *</label>
+                                <input type="text" id="memName" placeholder="e.g., Sri Biswajit Sarkar" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Department / Designation</label>
+                                <input type="text" id="memDept" placeholder="e.g., Medical Technologist / Staff Nurse">
+                            </div>
+                            <div class="form-group">
+                                <label>Mobile Number</label>
+                                <input type="text" id="memPhone" placeholder="10-digit mobile">
+                            </div>
+                            <div class="form-group">
+                                <label>DDO Authority (Principal / MSVP) *</label>
+                                <select id="memDdoAuthority" required onchange="onDdoAuthorityChange()">
+                                    <option value="Principal">Principal</option>
+                                    <option value="MSVP">MSVP</option>
+                                </select>
+                                <input type="text" id="memDdoName" placeholder="DDO Name (e.g., Dr. ...)" style="margin-top:4px;">
+                            </div>
+                            <div class="form-group">
+                                <label>Date of Joining *</label>
+                                <input type="date" id="memDateOfJoining" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Date of Retirement *</label>
+                                <input type="date" id="memDateOfRetirement" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Opening / Reg. Date *</label>
+                                <input type="date" id="prevBalDate" required onchange="updateMemberBackdateBadge()">
+                            </div>
+                        </div>
+
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>Residential Address *</label>
+                                <input type="text" id="memResAddress" placeholder="Full residential address with PIN" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Office Address *</label>
+                                <input type="text" id="memOffAddress" placeholder="Ward / Unit / Block / MMCH Office Address" required>
+                            </div>
+                        </div>
+
+                        <div class="backdate-box">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                                <label style="margin:0; font-size:0.81rem; color:#92400e; display:flex; align-items:center; gap:0.45rem; cursor:pointer;">
+                                    <input type="checkbox" id="memOldBackdateMode" onchange="toggleOldMemberBackdateHint()" style="width:auto;">
+                                    <strong>Old Member Back-Date Entry Mode</strong> (Register/update old member with historical date)
+                                </label>
+                                <span id="memBackdateStatus" style="font-size:0.75rem; font-weight:700; color:#b45309;">Standard Entry</span>
+                            </div>
+                            <div id="oldMemberBackdateHelper" style="display:none; margin-top:0.55rem; padding-top:0.55rem; border-top:1px dashed #f59e0b; font-size:0.78rem; color:#78350f;">
+                                <span>Quick Historical Date Presets: </span>
+                                <button type="button" class="btn btn-warning btn-xs" onclick="applyOldMemberPresetDate('01-04-2022')">01-04-2022 (FY 22-23)</button>
+                                <button type="button" class="btn btn-warning btn-xs" onclick="applyOldMemberPresetDate('01-04-2023')">01-04-2023 (FY 23-24)</button>
+                                <button type="button" class="btn btn-warning btn-xs" onclick="applyOldMemberPresetDate('01-04-2024')">01-04-2024 (FY 24-25)</button>
+                                <button type="button" class="btn btn-warning btn-xs" onclick="applyOldMemberPresetDate('01-04-2025')">01-04-2025 (FY 25-26)</button>
+                            </div>
+                        </div>
+
+                        <div class="grid-4" style="background: #f8fafc; padding: 0.75rem; border-radius: 6px; border: 1px solid var(--border); margin-bottom: 0.8rem;">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label>Passport Photo (JPG/PNG)</label>
+                                <input type="file" id="memPhotoInput" accept="image/*" onchange="previewKycImage(this, 'memPhotoPreview')">
+                                <img id="memPhotoPreview" class="kyc-photo" style="margin-top: 6px;" alt="Passport Photo">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label>Member Signature (JPG/PNG)</label>
+                                <input type="file" id="memSignInput" accept="image/*" onchange="previewKycImage(this, 'memSignPreview')">
+                                <img id="memSignPreview" class="kyc-sign" style="margin-top: 6px;" alt="Member Signature">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label>Pay Slip (PDF / Image)</label>
+                                <input type="file" id="memPaySlipInput" accept=".pdf,image/*" onchange="handleMemberDocUpload(this, 'paySlip')">
+                                <div id="memPaySlipStatus" style="font-size:0.73rem; color:#475569; margin-top:4px;">Not attached</div>
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label>Aadhaar Card (PDF / Image)</label>
+                                <input type="file" id="memAadhaarInput" accept=".pdf,image/*" onchange="handleMemberDocUpload(this, 'aadhaar')">
+                                <div id="memAadhaarStatus" style="font-size:0.73rem; color:#475569; margin-top:4px;">Not attached</div>
+                            </div>
+                        </div>
+
+                        <div style="background: #eff6ff; padding: 0.85rem; border-radius: 6px; border: 1px solid #93c5fd; margin-bottom: 0.85rem;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem; flex-wrap:wrap; gap:0.5rem;">
+                                <h3 style="font-size: 0.92rem; color: var(--primary); margin: 0;">Previous Opening Balances (Brought Forward)</h3>
+                            </div>
+                            <div class="grid-4">
+                                <div class="form-group" style="margin-bottom: 0.5rem;">
+                                    <label>Prev. Share (₹)</label>
+                                    <input type="number" id="prevShare" min="0" step="0.01" value="0" oninput="syncDefaultShareByPrevBalance()">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0.5rem;">
+                                    <label>Prev. TF Prin (₹)</label>
+                                    <input type="number" id="prevTF" min="0" step="0.01" value="0">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0.5rem;">
+                                    <label>Prev. TF Int (₹)</label>
+                                    <input type="number" id="prevTfInt" min="0" step="0.01" value="0">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0.5rem;">
+                                    <label>Prev. Savings Prin (₹)</label>
+                                    <input type="number" id="prevSavings" min="0" step="0.01" value="0">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>Prev. Savings Int (₹)</label>
+                                    <input type="number" id="prevSavInt" min="0" step="0.01" value="0">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>Prev. Loan Prin (₹)</label>
+                                    <input type="number" id="prevLoanPrin" min="0" step="0.01" value="0" oninput="syncFormAutoLoanSchedule()">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0; grid-column: span 2;">
+                                    <label>Prev. Unpaid Loan Int (₹)</label>
+                                    <input type="number" id="prevLoanInt" min="0" step="0.01" value="0" oninput="syncFormAutoLoanSchedule()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: #f0fdf4; padding: 0.85rem; border-radius: 6px; border: 1px solid #bbf7d0; margin-bottom: 0.9rem;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem; flex-wrap:wrap; gap:0.5rem;">
+                                <h3 style="font-size: 0.92rem; color: var(--secondary); margin: 0;">
+                                    Auto-Deduction Schedule <span id="shareRuleStatusBadge" style="font-size:0.78rem; color:#15803d;">(Default Share Active: ₹10 | TF Fixed: ₹500)</span>
+                                </h3>
+                                <button type="button" class="btn btn-warning btn-xs" onclick="syncFormAutoLoanSchedule()">Refresh Loan Prin & Int (<span class="lbl-loan-mo-rate">1%</span>/mo)</button>
+                            </div>
+                            <div class="grid-5">
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>Share (₹)</label>
+                                    <input type="number" id="demShare" min="0" step="0.01" value="10">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>TF Fixed (₹500)</label>
+                                    <input type="number" id="demTF" min="500" max="500" step="0.01" value="500" readonly style="background:#f1f5f9; font-weight:700; color:var(--secondary);">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>Savings (₹)</label>
+                                    <input type="number" id="demSavings" min="0" step="0.01" value="0">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>Unpaid Loan Prin (Auto ₹)</label>
+                                    <input type="number" id="demLoanPrin" min="0" step="0.01" value="0" readonly style="background:#f8fafc; font-weight:700; color:var(--danger);">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>Calc Loan Int (Auto ₹)</label>
+                                    <input type="number" id="demLoanInt" min="0" step="0.01" value="0" readonly style="background:#fffbeb; font-weight:700; color:#b45309;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="memberSubmitBtn" class="btn btn-success">Save Member Registration</button>
+                        <button type="button" id="memberCancelEditBtn" class="btn btn-danger" style="display:none; margin-left:0.5rem;" onclick="cancelMemberEdit()">Cancel Update</button>
+                        <button type="button" id="memberPrintSlipBtn" class="btn btn-secondary" style="margin-left:0.5rem;" onclick="printCurrentOrSelectedMemberSlip()">Print Registration Slip</button>
+                        <button type="button" class="btn btn-accent" style="margin-left:0.5rem;" onclick="viewCurrentOrSelectedMemberSlip()">View Slip Full Screen</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>
+                        <span>Registered Members List (<span id="memDirCount">0</span> Members)</span>
+                        <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                            <select id="memberApprovalFilter" style="width: 170px; padding: 0.35rem 0.5rem; font-size: 0.8rem;" onchange="renderMembersDirectory()">
+                                <option value="ALL">All Approval States</option>
+                                <option value="APPROVED">Approved Only</option>
+                                <option value="PENDING_ADMIN">Pending Admin Approval</option>
+                            </select>
+                            <select id="memberStatusFilter" style="width: 150px; padding: 0.35rem 0.5rem; font-size: 0.8rem;" onchange="renderMembersDirectory()">
+                                <option value="ALL">All Activity</option>
+                                <option value="ACTIVE">Active Only</option>
+                                <option value="BLOCKED">Blocked (9M+ Dormant)</option>
+                            </select>
+                            <input type="text" id="memberSearchInput" placeholder="Search ID, EMP ID, Name..." style="width: 185px; padding: 0.35rem 0.6rem; font-size: 0.82rem;" oninput="renderMembersDirectory()">
+                        </div>
+                    </h2>
+                    <div style="overflow-x: auto; max-height: 680px; overflow-y: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Photo & Sign</th>
+                                    <th>Member, EMP ID, DOJ/DOR & DDO</th>
+                                    <th>Addresses & Docs</th>
+                                    <th>Approval & 9M Status</th>
+                                    <th>Admin / Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="memberTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2B. OFFICIAL MEMBER REGISTER -->
+        <div id="memberRegisterBook" class="tab-content">
+            <div class="card">
+                <h2>
+                    <span>Official Member Register (Generated From Member Registration)</span>
+                    <div class="section-actions no-print">
+                        <input type="text" id="regBookSearchInput" placeholder="Filter by ID, EMP ID, Name..." style="width: 220px; padding: 0.35rem 0.6rem; font-size: 0.82rem;" oninput="renderMemberRegisterBook()">
+                        <button class="btn btn-primary btn-sm" onclick="openStatementViewModal('Official Member Register', 'printableMemberRegister', 'landscape')">View Full Screen</button>
+                        <button class="btn btn-secondary btn-sm" onclick="printSection('printableMemberRegister', { orientation: 'landscape' })">Print Member Register</button>
+                    </div>
+                </h2>
+
+                <div id="printableMemberRegister" style="overflow-x: auto;">
+                    <div style="text-align: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 0.6rem; margin-bottom: 0.8rem;">
+                        <img class="society-logo print-logo app-logo-img" src="./img/logo.jpeg" alt="MMCH Cooperative Logo">
+                        <h3 class="app-society-name" style="margin: 0; color: var(--primary);">Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited</h3>
+                        <p style="margin: 2px 0; font-size: 0.82rem; color: #15803d; font-weight: 700;">Reg. No. - 19/27-1-83 | Malda — OFFICIAL MEMBER REGISTER</p>
+                        <p style="margin: 2px 0; font-size: 0.78rem; color: #475569;">Total Registered Members: <strong id="regBookTotalCount">0</strong></p>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th rowspan="2" class="text-center">Sl</th>
+                                <th rowspan="2">EMP ID, DOJ/DOR & DDO</th>
+                                <th rowspan="2">Member ID & Approval</th>
+                                <th rowspan="2" class="text-center">Photo</th>
+                                <th rowspan="2">Member Name, Dept & Addresses</th>
+                                <th rowspan="2" class="text-center">Signature</th>
+                                <th colspan="4" class="text-center" style="background:#e0f2fe;">Opening / Previous Balances B/F (₹)</th>
+                                <th colspan="3" class="text-center" style="background:#fef3c7;">Auto-Deduction Schedule (₹)</th>
+                                <th colspan="4" class="text-center" style="background:#dcfce7;">Current Closing Balances (₹)</th>
+                            </tr>
+                            <tr>
+                                <th class="text-right">Prev Share</th>
+                                <th class="text-right">Prev TF</th>
+                                <th class="text-right">Prev Sav</th>
+                                <th class="text-right">Prev Loan</th>
+                                <th class="text-right">Share</th>
+                                <th class="text-right">TF (₹500)</th>
+                                <th class="text-right">Loan P+I</th>
+                                <th class="text-right">Share Bal</th>
+                                <th class="text-right">TF Total</th>
+                                <th class="text-right">Sav Total</th>
+                                <th class="text-right">Loan Due</th>
+                            </tr>
+                        </thead>
+                        <tbody id="memberRegisterBookBody"></tbody>
+                        <tfoot>
+                            <tr style="background:#e2e8f0; font-weight:bold;">
+                                <td colspan="6">GRAND TOTAL — OFFICIAL MEMBER REGISTER</td>
+                                <td class="text-right" id="regTotPrevShare">0.00</td>
+                                <td class="text-right" id="regTotPrevTF">0.00</td>
+                                <td class="text-right" id="regTotPrevSav">0.00</td>
+                                <td class="text-right" id="regTotPrevLoan">0.00</td>
+                                <td class="text-right" id="regTotSchedShare">0.00</td>
+                                <td class="text-right" id="regTotSchedTF">0.00</td>
+                                <td class="text-right" id="regTotSchedLoan">0.00</td>
+                                <td class="text-right" id="regTotCurShare">0.00</td>
+                                <td class="text-right" id="regTotCurTF">0.00</td>
+                                <td class="text-right" id="regTotCurSav">0.00</td>
+                                <td class="text-right" id="regTotCurLoan">0.00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    <div class="print-user-footer print-audit-stamp"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2C. RD & FD SEGMENT -->
+        <div id="rdfdSection" class="tab-content">
+            <div class="grid-2">
+                <div class="card">
+                    <h2>Save New RD / FD Account (All Logins • Admin Approval)</h2>
+                    <form id="rdfdForm">
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>Account Type *</label>
+                                <select id="rdfdType" onchange="onRdfdTypeChange(); computeRdfdMaturityPreview();">
+                                    <option value="RD">Recurring Deposit (RD)</option>
+                                    <option value="FD">Fixed Deposit (FD)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>RD / FD Account No *</label>
+                                <input type="text" id="rdfdAccNo" placeholder="e.g., RD-001 or FD-001" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Select Member *</label>
+                                <select id="rdfdMember" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label>Opening Date *</label>
+                                <input type="date" id="rdfdDate" required onchange="computeRdfdMaturityPreview()">
+                            </div>
+                            <div class="form-group">
+                                <label id="rdfdAmountLabel">Monthly RD Installment (₹) *</label>
+                                <input type="number" id="rdfdAmount" min="100" step="0.01" value="0" required oninput="computeRdfdMaturityPreview()">
+                            </div>
+                            <div class="form-group">
+                                <label>Tenure (Months) *</label>
+                                <input type="number" id="rdfdTenure" min="1" max="120" value="12" required oninput="computeRdfdMaturityPreview()">
+                            </div>
+                            <div class="form-group">
+                                <label>Yearly Interest Rate (% p.a.) *</label>
+                                <input type="number" id="rdfdRateYr" min="0" max="30" step="0.1" required oninput="computeRdfdMaturityPreview()">
+                            </div>
+                            <div class="form-group">
+                                <label>Receipt Mode *</label>
+                                <select id="rdfdMode">
+                                    <option value="CASH">Cash</option>
+                                    <option value="UPI">UPI Receive</option>
+                                    <option value="BANK">Bank Deposit</option>
+                                    <option value="CHEQUE">Cheque</option>
+                                    <option value="NEFT/IMPS">NEFT / IMPS</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div style="background:#eff6ff; border:1px solid #93c5fd; border-radius:6px; padding:0.75rem; margin-bottom:0.85rem;">
+                            <div style="font-size:0.84rem; font-weight:700; color:var(--primary); margin-bottom:0.45rem;">Maturity Amount Preview (Principal & Interest Apart)</div>
+                            <div class="grid-3">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>Maturity Principal (₹)</label>
+                                    <input type="text" id="rdfdMatPrincipal" readonly style="background:#ffffff; font-weight:700; color:#1e3a8a;">
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>Maturity Interest Apart (₹)</label>
+                                    <input type="text" id="rdfdMatInterest" readonly style="background:#fffbeb; font-weight:700; color:#b45309;">
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>Total Maturity Amount (₹)</label>
+                                    <input type="text" id="rdfdMatTotal" readonly style="background:#dcfce7; font-weight:700; color:#166534;">
+                                </div>
+                            </div>
+                            <div id="rdfdMaturityDateHint" style="font-size:0.76rem; color:#475569; margin-top:0.35rem;"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Remarks / Nominee / UTR / Cheque No</label>
+                            <input type="text" id="rdfdNote" placeholder="Nominee name or transaction reference">
+                        </div>
+                        <button type="submit" class="btn btn-success">Save RD / FD Account (Admin Approval)</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>
+                        <span>RD & FD Accounts Ledger (<span id="rdfdCount">0</span> Accounts)</span>
+                        <div class="section-actions no-print">
+                            <button class="btn btn-primary btn-sm" onclick="openStatementViewModal('RD & FD Accounts Register', 'printableRdfdBox', 'landscape')">View Full Screen</button>
+                            <button class="btn btn-secondary btn-sm" onclick="printSection('printableRdfdBox', { orientation: 'landscape' })">Print RD & FD Register</button>
+                        </div>
+                    </h2>
+                    <div id="printableRdfdBox" style="overflow-x: auto;">
+                        <div style="text-align: center; margin-bottom: 0.6rem;">
+                            <img class="society-logo print-logo app-logo-img" src="./img/logo.jpeg" alt="MMCH Cooperative Logo">
+                            <h3 class="app-society-name" style="margin: 0; color: var(--primary);">Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited</h3>
+                            <p style="margin: 2px 0; font-size: 0.8rem; color: #15803d; font-weight: 700;">Reg. No. - 19/27-1-83 | RECURRING DEPOSIT (RD) & FIXED DEPOSIT (FD) REGISTER</p>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date & Status</th>
+                                    <th>A/C No & Type</th>
+                                    <th>Member</th>
+                                    <th class="text-right">Principal (₹)</th>
+                                    <th class="text-right">Interest Apart (₹)</th>
+                                    <th class="text-right">Maturity Total (₹)</th>
+                                    <th class="no-print">Admin / Cert / Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rdfdTableBody"></tbody>
+                            <tfoot>
+                                <tr style="background:#e2e8f0; font-weight:bold;">
+                                    <td colspan="3">TOTAL RD & FD DEPOSITS</td>
+                                    <td class="text-right" id="totRdfdPrin">0.00</td>
+                                    <td class="text-right" id="totRdfdInt">0.00</td>
+                                    <td class="text-right" id="totRdfdGrand">0.00</td>
+                                    <td class="no-print"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <div class="print-user-footer print-audit-stamp"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. LOAN APPLICATION & ADMINISTRATOR APPROVAL -->
+        <div id="loanSection" class="tab-content">
+            <div class="grid-2">
+                <div class="card">
+                    <h2>Save Loan Sanction Request (All Logins • Admin Approval)</h2>
+                    <div class="info-banner">
+                        <strong>10% Loan Share & Admin-Controlled Interest Policy:</strong>
+                        <br>• <strong>10% Share Capital Allotment:</strong> When approved by the Administrator, <strong>10% of the approved loan principal</strong> is automatically added to the member's total Share Capital (and retained from gross loan payout).
+                        <br>• <strong>Separate Interest Tracking:</strong> Loan Interest (<strong><span class="lbl-loan-yr-rate">12</span>% yearly = <span class="lbl-loan-mo-rate">1%</span>/mo</strong>, plus <strong>+<span class="lbl-delay-rate">1</span>% extra</strong> for 1-month delay) is calculated monthly per Admin Settings and is <strong>never deducted from Loan Principal</strong>.
+                    </div>
+                    <form id="loanRequestForm">
+                        <div class="form-group">
+                            <label>Select Member *</label>
+                            <select id="loanReqMember" required onchange="showLoanApplicantKyc()"></select>
+                        </div>
+                        <div id="loanApplicantKycBox" style="display:flex; gap:1rem; align-items:center; background:#f8fafc; padding:0.75rem; border-radius:6px; border:1px solid #94a3b8; margin-bottom:0.85rem;"></div>
+
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>Application Date *</label>
+                                <input type="date" id="loanReqDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Loan Principal Amount (₹) *</label>
+                                <input type="number" id="loanReqAmount" min="100" step="0.01" value="0" required oninput="updateLoanSharePreview()">
+                                <small id="loanSharePreviewHint" style="color: var(--success); font-weight: 700;"></small>
+                            </div>
+                            <div class="form-group">
+                                <label>Monthly Principal EMI (₹) *</label>
+                                <input type="number" id="loanReqEmi" min="10" step="0.01" value="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Disbursement Mode *</label>
+                                <select id="loanReqMode">
+                                    <option value="BANK">Bank Transfer</option>
+                                    <option value="UPI">UPI Payment</option>
+                                    <option value="CHEQUE">Cheque</option>
+                                    <option value="NEFT/IMPS">NEFT / IMPS</option>
+                                    <option value="CASH">Cash</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Purpose / Cheque / UTR / Remarks</label>
+                            <input type="text" id="loanReqPurpose" placeholder="Medical / Personal Loan - Chq/UTR No.">
+                        </div>
+                        <div class="form-group" style="background:#f8fafc; padding:0.75rem; border-radius:6px; border:1px solid var(--border);">
+                            <label>Upload Loan Documents (Application, Surety, Pay Slip, ID/Scan — Multiple Allowed)</label>
+                            <input type="file" id="loanReqDocInput" accept=".pdf,image/*" multiple onchange="handleLoanDocUpload(this)">
+                            <div id="loanReqDocListPreview" style="font-size:0.76rem; color:#475569; margin-top:0.35rem;">No loan documents attached yet.</div>
+                        </div>
+                        <button type="submit" class="btn btn-success">Save Loan Request (Admin Approval)</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>
+                        <span>Loan Approval Queue & Sanctioned Loans</span>
+                        <div class="section-actions no-print">
+                            <button class="btn btn-primary btn-xs" onclick="openStatementViewModal('Loan Approval Queue & Sanctioned Loans', 'printableLoanQueueBox', 'landscape')">View Full Screen</button>
+                            <button class="btn btn-secondary btn-xs" onclick="printSection('printableLoanQueueBox', { orientation: 'landscape' })">Print Queue</button>
+                        </div>
+                    </h2>
+                    <div id="printableLoanQueueBox">
+                        <p style="font-size:0.84rem; color:#475569;">Only the <strong>Administrator</strong> can approve loans (automatically adds <strong>10% of approved loan</strong> to Share Capital and sets monthly interest per Admin Settings).</p>
+                        <div style="overflow-x: auto;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Member</th>
+                                        <th class="text-right">Approved Loan (₹)</th>
+                                        <th class="text-right">10% Share Added</th>
+                                        <th class="text-right">Monthly EMI</th>
+                                        <th>Docs & Status</th>
+                                        <th class="no-print">Admin Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="loanApprovalTableBody"></tbody>
+                            </table>
+                        </div>
+                        <div class="print-user-footer print-audit-stamp"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3B. COOPERATIVE OFFICE STAFF SECTION WINDOW -->
+        <div id="officeStaffSection" class="tab-content">
+            <div class="grid-2">
+                <div class="card">
+                    <h2 id="officeStaffFormTitle">Cooperative Office Staff Register (Save All Logins • Update Admin Only)</h2>
+                    <p style="font-size:0.8rem; color:#475569; margin-top:0;">
+                        Every signed-in user can <strong>Save</strong> new Cooperative Office Staff records. <strong>Updating / Editing</strong> existing staff records is strictly under <strong>Admin</strong>.
+                    </p>
+                    <form id="officeStaffForm">
+                        <input type="hidden" id="staffEditId" value="">
+                        <div class="grid-3">
+                            <div class="form-group">
+                                <label>Staff ID *</label>
+                                <input type="text" id="staffId" placeholder="e.g., STF-001" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Full Name *</label>
+                                <input type="text" id="staffName" placeholder="e.g., Sri Subrata Das" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Designation / Role *</label>
+                                <input type="text" id="staffDesignation" placeholder="e.g., Accountant / Clerk / Peon" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Mobile Number *</label>
+                                <input type="text" id="staffPhone" placeholder="10-digit mobile" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Date of Joining *</label>
+                                <input type="date" id="staffDoj" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Duty / Service Status *</label>
+                                <select id="staffStatus">
+                                    <option value="ACTIVE">Active on Duty</option>
+                                    <option value="ON_LEAVE">On Leave</option>
+                                    <option value="RETIRED">Retired / Relieved</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Monthly Honorarium / Salary (₹)</label>
+                                <input type="number" id="staffSalary" min="0" step="0.01" value="0">
+                            </div>
+                            <div class="form-group" style="grid-column: span 2;">
+                                <label>Residential / Office Duty Address</label>
+                                <input type="text" id="staffAddress" placeholder="Address / Shift / Office Counter">
+                            </div>
+                        </div>
+
+                        <div class="grid-3" style="background:#f8fafc; padding:0.75rem; border-radius:6px; border:1px solid var(--border); margin-bottom:0.85rem;">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Staff Photo (JPG/PNG)</label>
+                                <input type="file" id="staffPhotoInput" accept="image/*" onchange="previewStaffPhoto(this)">
+                                <img id="staffPhotoPreview" class="kyc-photo" style="margin-top:6px;" alt="Staff Photo">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0; grid-column: span 2;">
+                                <label>Appointment / ID / Service Document (PDF / Image)</label>
+                                <input type="file" id="staffDocInput" accept=".pdf,image/*" onchange="handleStaffDocUpload(this)">
+                                <div id="staffDocStatus" style="font-size:0.74rem; color:#475569; margin-top:6px;">No staff document attached.</div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Remarks / Duty Notes</label>
+                            <input type="text" id="staffRemarks" placeholder="Voucher desk, passbook counter, audit support, etc.">
+                        </div>
+
+                        <button type="submit" id="staffSubmitBtn" class="btn btn-success">Save Cooperative Office Staff</button>
+                        <button type="button" id="staffCancelEditBtn" class="btn btn-danger" style="display:none; margin-left:0.5rem;" onclick="cancelOfficeStaffEdit()">Cancel Update</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>
+                        <span>Cooperative Office Staff Directory (<span id="officeStaffCount">0</span> Staff)</span>
+                        <div class="section-actions no-print">
+                            <input type="text" id="officeStaffSearchInput" placeholder="Search ID, Name, Role..." style="width:185px; padding:0.35rem 0.6rem; font-size:0.8rem;" oninput="renderOfficeStaffDirectory()">
+                            <button type="button" class="btn btn-primary btn-xs" onclick="openStatementViewModal('Cooperative Office Staff Register', 'printableOfficeStaffBox', 'landscape')">View Full Screen</button>
+                            <button type="button" class="btn btn-secondary btn-xs" onclick="printSection('printableOfficeStaffBox', { orientation: 'landscape' })">Print Staff Register</button>
+                        </div>
+                    </h2>
+
+                    <div id="printableOfficeStaffBox" style="overflow-x:auto;">
+                        <div style="text-align:center; border-bottom:2px solid #1e3a8a; padding-bottom:0.55rem; margin-bottom:0.75rem;">
+                            <img class="society-logo print-logo app-logo-img" src="./img/logo.jpeg" alt="MMCH Cooperative Logo">
+                            <h3 class="app-society-name" style="margin:0; color:var(--primary);">Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited</h3>
+                            <p style="margin:2px 0; font-size:0.8rem; color:#15803d; font-weight:700;">Reg. No. - 19/27-1-83 | Malda — COOPERATIVE OFFICE STAFF REGISTER (FOR AUDIT ONLY)</p>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Photo</th>
+                                    <th>Staff ID, Name & Designation</th>
+                                    <th>Contact, DOJ & Duty Status</th>
+                                    <th class="text-right">Salary/Honorarium (₹)</th>
+                                    <th>Doc & Remarks</th>
+                                    <th class="no-print">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="officeStaffTableBody"></tbody>
+                            <tfoot>
+                                <tr style="background:#e2e8f0; font-weight:bold;">
+                                    <td colspan="3">TOTAL MONTHLY STAFF SALARY / HONORARIUM</td>
+                                    <td class="text-right" id="totOfficeStaffSalary">0.00</td>
+                                    <td colspan="2"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <div class="print-user-footer print-audit-stamp"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. MONTHLY INTEREST ENGINE & AUTO-DEDUCTION DEMAND SHEET -->
+        <div id="demandSheet" class="tab-content">
+            <div class="card">
+                <div class="info-banner no-print">
+                    <strong>Auto-Deduction, 9-Month Dormancy Guard & Monthly Interest Engine:</strong>
+                    <br>• <strong>9-Month Non-Transaction Rule:</strong> Members with <strong>&ge; 9 months (&ge; 270 days)</strong> since their last transaction as of <strong class="ref-date-display">29-11-2026</strong> (or selected billing month) are marked <strong>BLOCKED</strong> and their <strong>Auto-Deduction is DEACTIVATED</strong>.
+                    <br>• <strong>TF Auto-Deduction:</strong> Always remains <strong>₹500.00</strong> per active member.
+                </div>
+
+                <div class="grid-5 no-print" style="align-items: end;">
+                    <div class="form-group">
+                        <label>Billing Month *</label>
+                        <input type="month" id="demandMonth" onchange="renderDemandSheet()">
+                    </div>
+                    <div class="form-group">
+                        <label>Recovery Mode</label>
+                        <select id="demandMode">
+                            <option value="BANK">Bank Transfer</option>
+                            <option value="UPI">UPI Receive</option>
+                            <option value="CHEQUE">Cheque</option>
+                            <option value="NEFT/IMPS">NEFT / IMPS</option>
+                            <option value="CASH">Cash Collection</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Voucher Prefix *</label>
+                        <input type="text" id="demandVoucherPrefix" placeholder="SAL-11-2026">
+                    </div>
+                    <div class="form-group">
+                        <label>Filter 400+ Members</label>
+                        <input type="text" id="demandSearchInput" placeholder="Filter by ID or Name..." oninput="renderDemandSheet()">
+                    </div>
+                    <div class="form-group">
+                        <div class="section-actions">
+                            <button class="btn btn-primary btn-sm" onclick="openStatementViewModal('Monthly Auto-Deduction Demand & Interest Sheet', 'printableDemandArea', 'landscape')" style="flex:1;">View Full Screen</button>
+                            <button class="btn btn-secondary btn-sm" onclick="printSection('printableDemandArea', { orientation: 'landscape' })" style="flex:1;">Print Demand</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="printableDemandArea" style="overflow-x: auto;">
+                    <div style="text-align: center; margin-bottom: 0.8rem;">
+                        <img class="society-logo print-logo app-logo-img" src="./img/logo.jpeg" alt="MMCH Cooperative Logo">
+                        <h3 class="app-society-name" style="margin: 0; color: var(--primary);">Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited</h3>
+                        <p style="margin: 2px 0; font-size: 0.82rem; color: #15803d; font-weight: 700;">Reg. No. - 19/27-1-83 | Malda</p>
+                        <p style="margin: 4px 0; font-weight: 600;">Monthly Auto-Deduction Demand & Individual Interest Statement — <span id="displayDemandMonth"></span></p>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="text-center no-print">Auto-Ded</th>
+                                <th>Emp ID</th>
+                                <th>Employee Name & 9M Dormancy Status</th>
+                                <th class="text-right">Bal Loan (P+I)</th>
+                                <th class="text-center no-print">1-Mo Delay</th>
+                                <th class="text-right">Share (₹)</th>
+                                <th class="text-right">TF (₹500)</th>
+                                <th class="text-right">Savings (₹)</th>
+                                <th class="text-right">Unpaid Loan Prin</th>
+                                <th class="text-right">Calc Loan Int (<span class="lbl-loan-mo-rate">1%</span>)</th>
+                                <th class="text-right" style="background:#ccfbf1;">TF Int (<span class="lbl-tf-mo-rate">0.5%</span>)</th>
+                                <th class="text-right" style="background:#e0f2fe;">Savings Int (<span class="lbl-sav-mo-rate">0.33%</span>)</th>
+                                <th class="text-right">Other</th>
+                                <th class="text-right">Total Demand</th>
+                            </tr>
+                        </thead>
+                        <tbody id="demandTableBody"></tbody>
+                        <tfoot>
+                            <tr style="background: #e2e8f0; font-weight: bold;">
+                                <td class="no-print"></td>
+                                <td colspan="3">GRAND TOTAL (ACTIVE AUTO-DEDUCTION)</td>
+                                <td class="no-print"></td>
+                                <td class="text-right" id="totDemShare">0.00</td>
+                                <td class="text-right" id="totDemTF">0.00</td>
+                                <td class="text-right" id="totDemSavings">0.00</td>
+                                <td class="text-right" id="totDemPrin">0.00</td>
+                                <td class="text-right" id="totDemInt">0.00</td>
+                                <td class="text-right" id="totDemTfInt" style="color:var(--secondary);">+0.00</td>
+                                <td class="text-right" id="totDemSavInt" style="color:#0284c7;">+0.00</td>
+                                <td class="text-right" id="totDemOther">0.00</td>
+                                <td class="text-right" id="totDemGrand">0.00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    <div class="print-user-footer print-audit-stamp"></div>
+                </div>
+
+                <div class="no-print" style="margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; flex-wrap:wrap; gap: 1rem; align-items: center;">
+                    <button class="btn btn-warning" onclick="applyAllMonthlyInterests()">1. Save & Post Monthly Interests (TF, Savings, RD/FD & Loan)</button>
+                    <button class="btn btn-success" onclick="postBulkSalaryRecovery()">2. Save & Post Bulk Auto-Deduction Recovery</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. RECEIPT & WITHDRAWAL VOUCHER -->
+        <div id="voucher" class="tab-content">
+            <div class="grid-2">
+                <!-- RECEIPT -->
+                <div class="card">
+                    <h2 style="color: var(--success);">
+                        <span>Save Receipt Voucher (All Logins • Dual-Copy A4)</span>
+                        <button type="button" class="btn btn-primary btn-xs" onclick="fillReceiptFromSchedule()">Auto-Fill Full Schedule & Int</button>
+                    </h2>
+                    <form id="receiptForm">
+                        <div class="grid-3">
+                            <div class="form-group">
+                                <label>Date *</label>
+                                <input type="date" id="recDate" required onchange="checkVoucherBackdate('recDate', 'recBackdateBadge')">
+                                <small id="recBackdateBadge" style="display:block; margin-top:2px;"></small>
+                            </div>
+                            <div class="form-group">
+                                <label>Receipt No *</label>
+                                <input type="text" id="recNo" placeholder="REC-001" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Receive Mode *</label>
+                                <select id="recMode">
+                                    <option value="CASH">Cash</option>
+                                    <option value="UPI">UPI Receive</option>
+                                    <option value="BANK">Bank Deposit</option>
+                                    <option value="CHEQUE">Cheque</option>
+                                    <option value="NEFT/IMPS">NEFT / IMPS</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Select Member *</label>
+                            <select id="recMember" required onchange="autoFillReceiptInterest(true)"></select>
+                            <small id="recMemberLoanHint" style="color: var(--primary); font-weight: 600; display:block; margin-top:4px;"></small>
+                            <div id="recMemberDormancyAlert" style="display:none; margin-top:5px;"></div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>Share Capital Received (₹)</label>
+                                <input type="number" id="recShare" min="0" step="0.01" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Thrift Fund (TF) Received (₹)</label>
+                                <input type="number" id="recTF" min="0" step="0.01" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Savings Deposit Received (₹)</label>
+                                <input type="number" id="recSavings" min="0" step="0.01" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Loan Principal Recovery (₹)</label>
+                                <input type="number" id="recLoanPrin" min="0" step="0.01" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Loan Interest / Delay Penalty (Auto ₹)</label>
+                                <input type="number" id="recLoanInt" min="0" step="0.01" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Other Charges / Fees (₹)</label>
+                                <input type="number" id="recOther" min="0" step="0.01" value="0">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>UPI UTR / Cheque No / Narration</label>
+                            <input type="text" id="recNote" placeholder="UTR / Chq No. / Monthly Installment">
+                        </div>
+                        <button type="submit" class="btn btn-success">Save Receipt & Open Dual-Copy A4 Receipt</button>
+                    </form>
+                </div>
+
+                <!-- WITHDRAWAL / PAYMENT -->
+                <div class="card">
+                    <h2 style="color: var(--danger);">
+                        <span>Save Withdrawal / Payment Voucher (All Logins)</span>
+                        <div style="display:flex; gap:4px;">
+                            <button type="button" class="btn btn-secondary btn-xs" onclick="autoFillWithdrawalTfInterest()">Calc TF Int</button>
+                            <button type="button" class="btn btn-primary btn-xs" onclick="autoFillWithdrawalSavingsInterest()">Calc Sav Int</button>
+                        </div>
+                    </h2>
+                    <p style="font-size:0.78rem; color:#475569; margin-top:0;">
+                        Any withdrawal/payment disbursement can be saved by any signed-in user and is queued for <strong>user1</strong> or <strong>Admin</strong> approval in the <strong>Disbursement Approval & Intimation</strong> window.
+                    </p>
+                    <form id="paymentForm">
+                        <div class="grid-3">
+                            <div class="form-group">
+                                <label>Date *</label>
+                                <input type="date" id="payDate" required onchange="checkVoucherBackdate('payDate', 'payBackdateBadge')">
+                                <small id="payBackdateBadge" style="display:block; margin-top:2px;"></small>
+                            </div>
+                            <div class="form-group">
+                                <label>Payment Voucher No *</label>
+                                <input type="text" id="payNo" placeholder="PAY-001" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Payment Mode *</label>
+                                <select id="payMode">
+                                    <option value="CASH">Cash</option>
+                                    <option value="UPI">UPI Payment</option>
+                                    <option value="BANK">Bank Transfer</option>
+                                    <option value="CHEQUE">Cheque</option>
+                                    <option value="NEFT/IMPS">NEFT / IMPS</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Select Member (or Society Office) *</label>
+                            <select id="payMember" required onchange="showWithdrawalMemberBalances(true)"></select>
+                            <small id="payMemberBalHint" style="color: var(--secondary); font-weight: 600; display:block; margin-top:4px;"></small>
+                            <div id="payMemberDormancyAlert" style="display:none; margin-top:5px;"></div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>Share Withdrawal / Refund (₹)</label>
+                                <input type="number" id="payShare" min="0" step="0.01" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Thrift Fund (TF) Withdrawal (₹)</label>
+                                <input type="number" id="payTF" min="0" step="0.01" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Savings Withdrawal (₹)</label>
+                                <input type="number" id="paySavings" min="0" step="0.01" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Thrift Fund (TF) Interest Paid (Auto ₹)</label>
+                                <input type="number" id="payTfIntPaid" min="0" step="0.01" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Savings Interest Paid (Auto ₹)</label>
+                                <input type="number" id="paySavIntPaid" min="0" step="0.01" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Other Charges / Office Expense (₹)</label>
+                                <input type="number" id="payOther" min="0" step="0.01" value="0">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>UPI UTR / Cheque No / Narration</label>
+                            <input type="text" id="payNote" placeholder="UTR / Chq No. / TF & Savings withdrawal / Interest payout">
+                        </div>
+                        <button type="submit" class="btn btn-success">Save Disbursement Request (Approval & Dual-Copy A4)</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5B. DISBURSEMENT APPROVAL & INTIMATION WINDOW (ALL LOGINS) -->
+        <div id="disbursementWindow" class="tab-content">
+            <div class="card">
+                <h2>
+                    <span>Disbursement Approval & Intimation Window (All Logins)</span>
+                    <div class="section-actions no-print">
+                        <button class="btn btn-primary btn-sm" onclick="openStatementViewModal('Disbursement Approval & Intimation Register', 'printableDisbursementBox', 'landscape')">View Full Screen</button>
+                        <button class="btn btn-secondary btn-sm" onclick="printSection('printableDisbursementBox', { orientation: 'landscape' })">Print Disbursement Window</button>
+                    </div>
+                </h2>
+                <div class="info-banner">
+                    <strong>Approval Policy:</strong> Every disbursement request must be approved by <strong>user1</strong> or <strong>Admin</strong>. Approved disbursements post an official <strong>Approval Intimation</strong> in this window for all signed-in users and post to the Cash/UPI/Bank Book & Ledgers.
+                </div>
+
+                <div id="printableDisbursementBox" style="overflow-x: auto;">
+                    <div style="text-align: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 0.55rem; margin-bottom: 0.75rem;">
+                        <img class="society-logo print-logo app-logo-img" src="./img/logo.jpeg" alt="MMCH Cooperative Logo">
+                        <h3 class="app-society-name" style="margin: 0; color: var(--primary);">Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited</h3>
+                        <p style="margin: 2px 0; font-size: 0.8rem; color: #15803d; font-weight: 700;">Reg. No. - 19/27-1-83 | Malda — DISBURSEMENT APPROVAL & INTIMATION REGISTER</p>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Voucher & Mode</th>
+                                <th>Member / Payee</th>
+                                <th class="text-right">Disbursement (₹)</th>
+                                <th>Approval Status & Intimation</th>
+                                <th class="no-print">Approve (user1 / Admin) & Print</th>
+                            </tr>
+                        </thead>
+                        <tbody id="disbursementTableBody"></tbody>
+                    </table>
+                    <div class="print-user-footer print-audit-stamp"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. CASH, UPI & BANK BOOK -->
+        <div id="cashbook" class="tab-content">
+            <div class="card">
+                <h2>
+                    <span>Cash, UPI & Bank Book (Incl. RD, FD & Previous FY Opening Balances)</span>
+                    <div class="section-actions no-print">
+                        <button class="btn btn-primary btn-sm" onclick="openStatementViewModal('Cash, UPI & Bank Book', 'printableCashBook', 'landscape')">View Full Screen</button>
+                        <button class="btn btn-secondary btn-sm" onclick="printSection('printableCashBook', { orientation: 'landscape' })">Print Cash, UPI & Bank Book</button>
+                    </div>
+                </h2>
+                <div id="printableCashBook" style="overflow-x: auto;">
+                    <div style="text-align: center; margin-bottom: 0.6rem;">
+                        <img class="society-logo print-logo app-logo-img" src="./img/logo.jpeg" alt="MMCH Cooperative Logo">
+                        <h3 class="app-society-name" style="margin: 0; color: var(--primary);">Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited</h3>
+                        <p style="margin: 2px 0; font-size: 0.8rem; color: #15803d; font-weight: 700;">Reg. No. - 19/27-1-83 | CASH, UPI & BANK (CHEQUE / NEFT / IMPS) BOOK</p>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th rowspan="2">Date</th>
+                                <th rowspan="2">Voucher</th>
+                                <th rowspan="2">Mode</th>
+                                <th rowspan="2">Particulars (Share, TF, Savings, RD, FD, Individual Interests, Loan, Other)</th>
+                                <th colspan="3" class="text-center" style="background: #dcfce7;">RECEIPTS (Dr) ₹</th>
+                                <th colspan="3" class="text-center" style="background: #fee2e2;">PAYMENTS (Cr) ₹</th>
+                                <th colspan="3" class="text-center" style="background: #dbeafe;">CLOSING BALANCE ₹</th>
+                                <th rowspan="2">Posted By</th>
+                                <th rowspan="2" class="no-print">Print / Admin Update</th>
+                            </tr>
+                            <tr>
+                                <th class="text-right">Cash</th>
+                                <th class="text-right">UPI</th>
+                                <th class="text-right">Bank/Chq/NEFT</th>
+                                <th class="text-right">Cash</th>
+                                <th class="text-right">UPI</th>
+                                <th class="text-right">Bank/Chq/NEFT</th>
+                                <th class="text-right">Cash Bal</th>
+                                <th class="text-right">UPI Bal</th>
+                                <th class="text-right">Bank Bal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cashBookBody"></tbody>
+                    </table>
+                    <div class="print-user-footer print-audit-stamp"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. PERSONAL LEDGER -->
+        <div id="memberLedger" class="tab-content">
+            <div class="card">
+                <h2>
+                    <span>Member Personal Ledger (Individual Principal & Interest + Grand Total)</span>
+                    <div class="section-actions no-print">
+                        <button class="btn btn-primary btn-sm" onclick="openStatementViewModal('Member Personal Ledger Statement', 'printablePersonalLedger', 'landscape')">View Full Screen</button>
+                        <button class="btn btn-secondary btn-sm" onclick="printSection('printablePersonalLedger', { orientation: 'landscape' })">Print Personal Ledger</button>
+                    </div>
+                </h2>
+                <div class="form-group no-print" style="max-width: 400px;">
+                    <label>Select Member</label>
+                    <select id="ledgerMemberSelect" onchange="renderMemberLedger()"></select>
+                </div>
+
+                <div id="printablePersonalLedger" style="overflow-x: auto;">
+                    <div style="text-align: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 0.6rem; margin-bottom: 0.8rem;">
+                        <img class="society-logo print-logo app-logo-img" src="./img/logo.jpeg" alt="Logo">
+                        <h3 class="app-society-name" style="margin: 0; color: var(--primary);">Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited</h3>
+                        <p style="margin: 2px 0; font-size: 0.8rem; color: #15803d; font-weight: 700;">Reg. No. - 19/27-1-83 | Malda — MEMBER PERSONAL LEDGER STATEMENT (FOR AUDIT ONLY)</p>
+                    </div>
+
+                    <div id="personalLedgerMemberHeader" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; background:#f8fafc; padding:0.8rem; border:1px solid var(--border); border-radius:6px; margin-bottom:0.8rem;"></div>
+
+                    <div id="memberSummaryStrip" class="grid-6" style="margin-bottom: 0.8rem;"></div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Voucher / Particulars</th>
+                                <th>Mode</th>
+                                <th>Type</th>
+                                <th class="text-right">Share (+/-)</th>
+                                <th class="text-right">TF Prin (+/-)</th>
+                                <th class="text-right">TF Int (+/-)</th>
+                                <th class="text-right">Sav Prin (+/-)</th>
+                                <th class="text-right">Sav Int (+/-)</th>
+                                <th class="text-right">RD Prin (+/-)</th>
+                                <th class="text-right">FD Prin (+/-)</th>
+                                <th class="text-right">RD/FD Int (+/-)</th>
+                                <th class="text-right">Loan Prin (+/-)</th>
+                                <th class="text-right">Loan Int (+/-)</th>
+                                <th class="text-right">Other</th>
+                                <th class="text-right">Bal Loan Prin</th>
+                                <th class="text-right">Unpaid Loan Int</th>
+                                <th class="text-right">Grand Total (P+I)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="memberLedgerBody"></tbody>
+                    </table>
+                    <div class="print-user-footer print-audit-stamp"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 8. PERSONAL LOAN STATEMENT & LOAN UPDATED STATEMENT -->
+        <div id="loanStatement" class="tab-content">
+            <div class="card">
+                <h2>
+                    <span>Personal Loan Statement, Loan Updated Statement &amp; Admin Loan NOC</span>
+                    <div class="section-actions no-print">
+                        <button class="btn btn-accent btn-sm" onclick="openLoanUpdatedStatementView()">Loan Updated Statement (View)</button>
+                        <button class="btn btn-warning btn-sm" onclick="printLoanUpdatedStatement()">Print Loan Updated Statement</button>
+                        <button id="adminGenerateNocBtn" class="btn btn-success btn-sm" style="display:none;" onclick="generateAdminLoanNoc()">Generate Loan NOC (Admin)</button>
+                        <button class="btn btn-primary btn-sm" onclick="openStatementViewModal('Personal Loan Account Statement', 'printableLoanStatement', 'landscape')">View Full Screen</button>
+                        <button class="btn btn-secondary btn-sm" onclick="printSection('printableLoanStatement', { orientation: 'landscape' })">Print Loan Statement</button>
+                    </div>
+                </h2>
+                <div class="form-group no-print" style="max-width: 400px;">
+                    <label>Select Borrowing Member</label>
+                    <select id="loanStmtMemberSelect" onchange="renderLoanStatement()"></select>
+                </div>
+
+                <div id="printableLoanStatement">
+                    <div style="text-align: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 0.6rem; margin-bottom: 0.8rem;">
+                        <img class="society-logo print-logo app-logo-img" src="./img/logo.jpeg" alt="Logo">
+                        <h3 class="app-society-name" style="margin: 0; color: var(--primary);">Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited</h3>
+                        <p style="margin: 2px 0; font-size: 0.8rem; color: #15803d; font-weight: 700;">Reg. No. - 19/27-1-83 | Malda — PERSONAL LOAN ACCOUNT STATEMENT (FOR AUDIT ONLY)</p>
+                    </div>
+
+                    <div id="loanStmtMemberHeader" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; background:#f8fafc; padding:0.8rem; border:1px solid var(--border); border-radius:6px; margin-bottom:0.8rem;"></div>
+
+                    <div id="loanStmtSummaryStrip" class="grid-5" style="margin-bottom: 0.8rem;"></div>
+
+                    <div id="loanUpdatedSnapshotCard" style="background:#eff6ff; border:1px solid #93c5fd; border-radius:6px; padding:0.75rem; margin-bottom:0.8rem; font-size:0.82rem;"></div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Voucher / Ref</th>
+                                <th>Mode</th>
+                                <th>Transaction Description</th>
+                                <th class="text-right">Loan Disb/Prev Prin (+)</th>
+                                <th class="text-right">Prin Recovered (-)</th>
+                                <th class="text-right">Balance Loan Prin (₹)</th>
+                                <th class="text-right">Loan Int Charged (+)</th>
+                                <th class="text-right">Loan Int Paid (-)</th>
+                                <th class="text-right">Unpaid Loan Int (₹)</th>
+                                <th class="text-right">Total Loan Due (P+I)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="loanStmtBody"></tbody>
+                    </table>
+                    <div class="print-user-footer print-audit-stamp"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 9. GENERAL LEDGER & DETAILED FIELD-BY-FIELD ACCOUNT STATEMENT -->
+        <div id="generalLedger" class="tab-content">
+            <div class="card">
+                <h2>
+                    <span>General Ledger (Individual Principal & Interest + Grand Total)</span>
+                    <div class="section-actions no-print">
+                        <button class="btn btn-primary btn-sm" onclick="openStatementViewModal('General Ledger Statement', 'printableGeneralLedger', 'landscape')">View Full Screen</button>
+                        <button class="btn btn-secondary btn-sm" onclick="printSection('printableGeneralLedger', { orientation: 'landscape' })">Print General Ledger Statement</button>
+                    </div>
+                </h2>
+                <div class="form-group no-print" style="max-width: 560px;">
+                    <label>Select Ledger View / Account Head</label>
+                    <select id="glHeadSelect" onchange="renderGeneralLedger()">
+                        <option value="ALL_FIELDS">DETAILED GENERAL LEDGER (Every Payment & Receipt — Individual Principal & Interest + Grand Total)</option>
+                        <option value="SHARE">Share Capital Account Head (Incl. Prev B/F & 10% Loan Share)</option>
+                        <option value="TF">Thrift Fund (TF) Principal Account Head</option>
+                        <option value="TF_INT">Thrift Fund (TF) Interest Account Head</option>
+                        <option value="SAVINGS">Member Savings Principal Account Head</option>
+                        <option value="SAVINGS_INT">Member Savings Interest Account Head</option>
+                        <option value="RD">Recurring Deposit (RD) Principal Account Head</option>
+                        <option value="FD">Fixed Deposit (FD) Principal Account Head</option>
+                        <option value="RD_FD_INT">RD & FD Interest Account Head</option>
+                        <option value="LOAN_PRIN">Member Loan Principal Account Head</option>
+                        <option value="LOAN_INT">Loan Interest & Delay Penalty Account Head</option>
+                        <option value="OTHER">Other Charges & Expenses Account Head</option>
+                    </select>
+                </div>
+
+                <div id="printableGeneralLedger" style="overflow-x: auto;">
+                    <div style="text-align: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 0.6rem; margin-bottom: 0.8rem;">
+                        <img class="society-logo print-logo app-logo-img" src="./img/logo.jpeg" alt="Logo">
+                        <h3 class="app-society-name" style="margin: 0; color: var(--primary);">Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited</h3>
+                        <p style="margin: 2px 0; font-size: 0.8rem; color: #15803d; font-weight: 700;">Reg. No. - 19/27-1-83 | Malda — <span id="glPrintTitle"></span> (FOR AUDIT ONLY)</p>
+                    </div>
+
+                    <div id="glTableContainer"></div>
+                    <div class="print-user-footer print-audit-stamp"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 9B. DEDICATED SOCIETY DOCUMENTS WINDOW (SAVE ALL LOGINS • UPDATE/DELETE ADMIN ONLY) -->
+        <div id="societyDocumentsTab" class="tab-content">
+            <div class="grid-2">
+                <div class="card" id="docTabUploadCard">
+                    <h2>Save Society Documents (All Logins • Update Admin Only • Audit Only)</h2>
+                    <p style="font-size:0.82rem; color:#475569; margin-top:0;">
+                        Every signed-in user can <strong>Save</strong> society documents into the audit vault. <strong>Updating or deleting</strong> existing archived documents is strictly under <strong>Admin</strong>.
+                    </p>
+                    <form id="docTabUploadForm">
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>Document Category *</label>
+                                <select id="docTabCategory" required>
+                                    <option value="Registration Certificate">Registration Certificate (Reg. No. 19/27-1-83)</option>
+                                    <option value="Society By-Laws">Cooperative Society By-Laws</option>
+                                    <option value="AGM Minutes & Resolutions">AGM Minutes & Board Resolutions</option>
+                                    <option value="Statutory Audit Report">Statutory Audit Report</option>
+                                    <option value="Bank Statement & Passbook">Bank Passbook / Statement</option>
+                                    <option value="Loan & RD/FD Circular">Loan / RD / FD Circular & Notice</option>
+                                    <option value="Other Official Record">Other Official Society Document</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Document Date *</label>
+                                <input type="date" id="docTabDate" required>
+                            </div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>Document Title / Subject *</label>
+                                <input type="text" id="docTabTitle" placeholder="e.g., Annual General Meeting Minutes 2026" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Reference / Memo / File No.</label>
+                                <input type="text" id="docTabRefNo" placeholder="e.g., MMCH-COOP/2026/014">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Select Document File(s) (PDF, JPG, PNG, Scan — Multiple Allowed) *</label>
+                            <input type="file" id="docTabFileInput" accept=".pdf,image/*" multiple required>
+                        </div>
+                        <div class="form-group">
+                            <label>Remarks / Summary Notes</label>
+                            <input type="text" id="docTabNotes" placeholder="Key decisions, audit period, or remarks">
+                        </div>
+                        <button type="submit" id="docTabUploadBtn" class="btn btn-success">Save Society Document(s)</button>
+                    </form>
+                </div>
+
+                <div class="card" id="docTabArchiveCard">
+                    <h2>
+                        <span>Society Documents Archive (<span id="docTabCount">0</span>) • Audit Only</span>
+                        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;" class="no-print">
+                            <select id="docTabFilterCategory" style="width:170px; padding:0.32rem 0.5rem; font-size:0.78rem;" onchange="renderDedicatedSocietyDocumentsTab()">
+                                <option value="ALL">All Categories</option>
+                                <option value="Registration Certificate">Registration Certificate</option>
+                                <option value="Society By-Laws">Society By-Laws</option>
+                                <option value="AGM Minutes & Resolutions">AGM Minutes & Resolutions</option>
+                                <option value="Statutory Audit Report">Statutory Audit Report</option>
+                                <option value="Bank Statement & Passbook">Bank Statement & Passbook</option>
+                                <option value="Loan & RD/FD Circular">Loan & RD/FD Circular</option>
+                                <option value="Other Official Record">Other Official Record</option>
+                            </select>
+                            <input type="text" id="docTabSearchInput" placeholder="Search title, ref or notes..." style="width:165px; padding:0.32rem 0.55rem; font-size:0.78rem;" oninput="renderDedicatedSocietyDocumentsTab()">
+                            <button type="button" class="btn btn-primary btn-sm" onclick="openStatementViewModal('Society Official Documents Register (Audit Only)', 'printableDocTabRegister', 'landscape')">View Full Screen</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="printSection('printableDocTabRegister', { orientation: 'landscape' })">Print Documents Register</button>
+                        </div>
+                    </h2>
+
+                    <div id="printableDocTabRegister" style="overflow-x:auto;">
+                        <div style="text-align:center; border-bottom:2px solid #1e3a8a; padding-bottom:0.55rem; margin-bottom:0.75rem;">
+                            <img class="society-logo print-logo app-logo-img" src="./img/logo.jpeg" alt="MMCH Cooperative Logo">
+                            <h3 class="app-society-name" style="margin:0; color:var(--primary);">Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited</h3>
+                            <p style="margin:2px 0; font-size:0.8rem; color:#15803d; font-weight:700;">Reg. No. - 19/27-1-83 | Malda — SOCIETY OFFICIAL DOCUMENTS REGISTER (FOR AUDIT ONLY)</p>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Category, Title & Ref No.</th>
+                                    <th>File & Notes</th>
+                                    <th class="no-print">View / Print / Admin Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="docTabTableBody"></tbody>
+                        </table>
+                        <div class="print-user-footer print-audit-stamp"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 10. ADMIN-ONLY FINAL ACCOUNTS -->
+        <div id="finalAccountsTab" class="tab-content">
+            <div class="card">
+                <h2>
+                    <span>Administrator Final Accounts & Balance Sheet (<span id="finHeaderFy">FY 2026-2027 (26-27)</span>) • For Audit Only</span>
+                    <span class="role-pill" style="background:#fef08a; color:#854d0e;">Admin Login Exclusive</span>
+                </h2>
+
+                <div class="sub-nav no-print">
+                    <button class="active" onclick="switchFinalSubPanel('panelBalSheet', this)">1. Balance Sheet (With Prev FY Opening Inputs)</button>
+                    <button onclick="switchFinalSubPanel('panelCashAcc', this)">2. Cash Account</button>
+                    <button onclick="switchFinalSubPanel('panelTrialBal', this)">3. Trial Balance</button>
+                    <button onclick="switchFinalSubPanel('panelPnL', this)">4. Profit & Loss Account</button>
+                    <button onclick="switchFinalSubPanel('panelSocietyDocs', this)">5. Society Official Documents</button>
+                </div>
+
+                <!-- SUB-PANEL 1: BALANCE SHEET -->
+                <div id="panelBalSheet" class="sub-panel active">
+                    <div class="no-print" style="background:#eff6ff; border:1px solid #93c5fd; border-radius:6px; padding:0.9rem; margin-bottom:1rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;">
+                            <strong style="color:var(--primary); font-size:0.92rem;">Opening Input Balance (From Previous Financial Year Closing)</strong>
+                            <button type="button" class="btn btn-warning btn-xs" onclick="rollOverToNextFinancialYear()">Roll Over Current Closing Balances to Next FY</button>
+                        </div>
+                        <form id="bsFyOpeningForm" class="grid-6" style="align-items:end;">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Financial Year *</label>
+                                <select id="bsFySelect" class="fy-select-dropdown" onchange="onFinancialYearDropdownChange(this.value, 'bsFyOpenDate')" required></select>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>FY Opening Date *</label>
+                                <input type="date" id="bsFyOpenDate" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Opening Cash Balance (₹)</label>
+                                <input type="number" id="bsOpenCash" min="0" step="0.01" value="0">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Opening UPI Balance (₹)</label>
+                                <input type="number" id="bsOpenUpi" min="0" step="0.01" value="0">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Opening Bank Balance (₹)</label>
+                                <input type="number" id="bsOpenBank" min="0" step="0.01" value="0">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Fixed Assets B/F (₹)</label>
+                                <input type="number" id="bsOpenFixedAssets" min="0" step="0.01" value="0">
+                            </div>
+                            <div style="grid-column: span 6; display:flex; justify-content:flex-end; gap:0.5rem; margin-top:0.4rem;">
+                                <button type="submit" class="btn btn-success btn-sm">Save & Apply Opening Balances</button>
+                                <button type="button" class="btn btn-accent btn-sm" onclick="openStatementViewModal('Balance Sheet', 'printBalanceSheetBox', 'landscape')">View Full Screen</button>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="printSection('printBalanceSheetBox', { orientation: 'landscape' })">Print Balance Sheet</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div id="printBalanceSheetBox">
+                        <div style="text-align: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 0.6rem; margin-bottom: 0.8rem;">
+                            <img class="society-logo print-logo app-logo-img" src="./img/logo.jpeg" alt="Logo">
+                            <h3 class="app-society-name" style="margin: 0; color: var(--primary);">Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited</h3>
+                            <p style="margin: 2px 0; font-size: 0.8rem; color: #15803d; font-weight: 700;">Reg. No. - 19/27-1-83 | Malda — BALANCE SHEET (As on <span class="fin-as-on-date"></span>) [FOR AUDIT ONLY]</p>
+                        </div>
+                        <div id="balanceSheetStatementBody"></div>
+                        <div class="print-user-footer print-audit-stamp"></div>
+                    </div>
+                </div>
+
+                <!-- SUB-PANEL 2: CASH ACCOUNT -->
+                <div id="panelCashAcc" class="sub-panel">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem; flex-wrap:wrap; gap:0.5rem;" class="no-print">
+                        <span style="font-size:0.84rem; color:#475569;">Consolidated Receipts & Payments Cash Account (Incl. RD, FD & Previous FY Opening Cash, UPI & Bank B/F).</span>
+                        <div class="section-actions">
+                            <button class="btn btn-primary btn-sm" onclick="openStatementViewModal('Consolidated Cash & Bank Account', 'printCashAccountBox', 'landscape')">View Full Screen</button>
+                            <button class="btn btn-secondary btn-sm" onclick="printSection('printCashAccountBox', { orientation: 'landscape' })">Print Cash Account</button>
+                        </div>
+                    </div>
+                    <div id="printCashAccountBox">
+                        <div style="text-align: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 0.6rem; margin-bottom: 0.8rem;">
+                            <img class="society-logo print-logo app-logo-img" src="./img/logo.jpeg" alt="Logo">
+                            <h3 class="app-society-name" style="margin: 0; color: var(--primary);">Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited</h3>
+                            <p style="margin: 2px 0; font-size: 0.8rem; color: #15803d; font-weight: 700;">Reg. No. - 19/27-1-83 | Malda — CONSOLIDATED CASH & BANK RECEIPTS / PAYMENTS ACCOUNT (As on <span class="fin-as-on-date"></span>) [FOR AUDIT ONLY]</p>
+                        </div>
+                        <div id="cashAccountStatementBody"></div>
+                        <div class="print-user-footer print-audit-stamp"></div>
+                    </div>
+                </div>
+
+                <!-- SUB-PANEL 3: TRIAL BALANCE -->
+                <div id="panelTrialBal" class="sub-panel">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem; flex-wrap:wrap; gap:0.5rem;" class="no-print">
+                        <span style="font-size:0.84rem; color:#475569;">Double-Entry General Ledger Trial Balance verifying Total Debits = Total Credits.</span>
+                        <div class="section-actions">
+                            <button class="btn btn-primary btn-sm" onclick="openStatementViewModal('Trial Balance', 'printTrialBalanceBox', 'portrait')">View Full Screen</button>
+                            <button class="btn btn-secondary btn-sm" onclick="printSection('printTrialBalanceBox', { orientation: 'portrait' })">Print Trial Balance</button>
+                        </div>
+                    </div>
+                    <div id="printTrialBalanceBox">
+                        <div style="text-align: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 0.6rem; margin-bottom: 0.8rem;">
+                            <img class="society-logo print-logo app-logo-img" src="./img/logo.jpeg" alt="Logo">
+                            <h3 class="app-society-name" style="margin: 0; color: var(--primary);">Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited</h3>
+                            <p style="margin: 2px 0; font-size: 0.8rem; color: #15803d; font-weight: 700;">Reg. No. - 19/27-1-83 | Malda — TRIAL BALANCE (As on <span class="fin-as-on-date"></span>) [FOR AUDIT ONLY]</p>
+                        </div>
+                        <div id="trialBalanceStatementBody"></div>
+                        <div class="print-user-footer print-audit-stamp"></div>
+                    </div>
+                </div>
+
+                <!-- SUB-PANEL 4: PROFIT & LOSS ACCOUNT -->
+                <div id="panelPnL" class="sub-panel">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem; flex-wrap:wrap; gap:0.5rem;" class="no-print">
+                        <span style="font-size:0.84rem; color:#475569;">Cooperative Income & Expenditure / Profit & Loss Statement across all interest and charge heads.</span>
+                        <div class="section-actions">
+                            <button class="btn btn-primary btn-sm" onclick="openStatementViewModal('Profit & Loss Account', 'printPnLBox', 'landscape')">View Full Screen</button>
+                            <button class="btn btn-secondary btn-sm" onclick="printSection('printPnLBox', { orientation: 'landscape' })">Print Profit & Loss Account</button>
+                        </div>
+                    </div>
+                    <div id="printPnLBox">
+                        <div style="text-align: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 0.6rem; margin-bottom: 0.8rem;">
+                            <img class="society-logo print-logo app-logo-img" src="./img/logo.jpeg" alt="Logo">
+                            <h3 class="app-society-name" style="margin: 0; color: var(--primary);">Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited</h3>
+                            <p style="margin: 2px 0; font-size: 0.8rem; color: #15803d; font-weight: 700;">Reg. No. - 19/27-1-83 | Malda — PROFIT & LOSS (INCOME & EXPENDITURE) ACCOUNT (As on <span class="fin-as-on-date"></span>) [FOR AUDIT ONLY]</p>
+                        </div>
+                        <div id="pnlStatementBody"></div>
+                        <div class="print-user-footer print-audit-stamp"></div>
+                    </div>
+                </div>
+
+                <!-- SUB-PANEL 5: SOCIETY OFFICIAL DOCUMENTS REPOSITORY -->
+                <div id="panelSocietyDocs" class="sub-panel">
+                    <div class="grid-2">
+                        <div style="background:#f8fafc; padding:1rem; border-radius:6px; border:1px solid var(--border);">
+                            <h3 style="margin-top:0; color:var(--primary); font-size:1rem;">Save & Archive Society Official Document (Admin Only • Audit Only)</h3>
+                            <form id="societyDocForm">
+                                <div class="form-group">
+                                    <label>Document Category *</label>
+                                    <select id="docCategory" required>
+                                        <option value="Registration Certificate">Registration Certificate (Reg. No. 19/27-1-83)</option>
+                                        <option value="Society By-Laws">Cooperative Society By-Laws</option>
+                                        <option value="AGM Minutes & Resolutions">AGM Minutes & Board Resolutions</option>
+                                        <option value="Statutory Audit Report">Statutory Audit Report</option>
+                                        <option value="Bank Statement & Passbook">Bank Passbook / Statement</option>
+                                        <option value="Other Official Record">Other Official Society Document</option>
+                                    </select>
+                                </div>
+                                <div class="grid-2">
+                                    <div class="form-group">
+                                        <label>Document Title / Ref No *</label>
+                                        <input type="text" id="docTitle" placeholder="e.g., AGM Resolution 2026" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Document Date *</label>
+                                        <input type="date" id="docDate" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Attach Document File (PDF / Image / Scan) *</label>
+                                    <input type="file" id="docFileInput" accept=".pdf,image/*" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Notes / Summary</label>
+                                    <input type="text" id="docNotes" placeholder="Key resolution details or remarks">
+                                </div>
+                                <button type="submit" class="btn btn-success">Save Society Document</button>
+                            </form>
+                        </div>
+
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
+                                <h3 style="margin-top:0; color:var(--primary); font-size:1rem;">Archived Society Documents Register (Audit Only)</h3>
+                                <div class="section-actions no-print">
+                                    <button class="btn btn-primary btn-xs" onclick="openStatementViewModal('Archived Society Documents Register', 'printSocietyDocsRegister', 'landscape')">View Full Screen</button>
+                                    <button class="btn btn-secondary btn-xs" onclick="printSection('printSocietyDocsRegister', { orientation: 'landscape' })">Print Docs Register</button>
+                                </div>
+                            </div>
+                            <div id="printSocietyDocsRegister">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Category & Title</th>
+                                            <th>Notes</th>
+                                            <th class="no-print">View / Print / Delete</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="societyDocsTableBody"></tbody>
+                                </table>
+                                <div class="print-user-footer print-audit-stamp"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 11. ADMIN SETTINGS & TWO-USER ACCESS MANAGEMENT -->
+        <div id="userMgmt" class="tab-content">
+            <div class="grid-2">
+                <div class="card">
+                    <h2>Society Name, Financial Year & 9-Month Dormancy Settings (Admin Only)</h2>
+                    <form id="societyNameForm" style="background:#f8fafc; padding:0.85rem; border-radius:6px; border:1px solid var(--border); margin-bottom:1.1rem;">
+                        <div class="grid-2">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Cooperative Society Name *</label>
+                                <input type="text" id="cfgSocietyName" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Registration & Location Line *</label>
+                                <input type="text" id="cfgSocietySubline" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm" style="margin-top:0.65rem;">Save & Update Society Name Across Portal</button>
+                    </form>
+
+                    <p style="font-size: 0.83rem; color: #475569;">Select any Financial Year from <strong>22-23 (2022-2023)</strong> onwards, set opening Cash, UPI, Bank, and Fixed Assets balances carried forward from the previous financial year, and configure the 9-month non-transaction reference date.</p>
+                    <form id="fyOpeningForm">
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>Current Financial Year *</label>
+                                <select id="cfgFySelect" class="fy-select-dropdown" onchange="onFinancialYearDropdownChange(this.value, 'cfgFyOpenDate')" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label>FY Opening Date *</label>
+                                <input type="date" id="cfgFyOpenDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label>9-Month Dormancy Reference Date *</label>
+                                <input type="date" id="cfgDormancyRefDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Opening Cash in Hand Balance (₹) *</label>
+                                <input type="number" id="cfgOpenCash" min="0" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Opening UPI Account Balance (₹) *</label>
+                                <input type="number" id="cfgOpenUpi" min="0" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Opening Bank / Cheque / NEFT Balance (₹) *</label>
+                                <input type="number" id="cfgOpenBank" min="0" step="0.01" required>
+                            </div>
+                            <div class="form-group" style="grid-column: span 2;">
+                                <label>Opening Fixed Assets Value (₹) *</label>
+                                <input type="number" id="cfgOpenFixedAssets" min="0" step="0.01" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success">Save FY Opening & Dormancy Reference</button>
+                    </form>
+
+                    <hr style="margin: 1.4rem 0; border: 0; border-top: 1px solid var(--border);">
+                    <h2>Variable Interest Rate Configuration (Admin Only)</h2>
+                    <form id="interestRatesForm">
+                        <div class="grid-3">
+                            <div class="form-group">
+                                <label>Loan Interest (% Yearly) *</label>
+                                <input type="number" id="cfgLoanRateYr" min="0" max="60" step="0.1" required>
+                            </div>
+                            <div class="form-group">
+                                <label>1-Mo Delay Penalty (% Mo) *</label>
+                                <input type="number" id="cfgDelayRateMo" min="0" max="20" step="0.1" required>
+                            </div>
+                            <div class="form-group">
+                                <label>TF Interest (% Yearly) *</label>
+                                <input type="number" id="cfgTfRateYr" min="0" max="30" step="0.1" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Savings Interest (% Yearly) *</label>
+                                <input type="number" id="cfgSavingsRateYr" min="0" max="30" step="0.1" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Default RD Rate (% Yearly) *</label>
+                                <input type="number" id="cfgRdRateYr" min="0" max="30" step="0.1" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Default FD Rate (% Yearly) *</label>
+                                <input type="number" id="cfgFdRateYr" min="0" max="30" step="0.1" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success">Save & Update Variable Interest Rates</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>Two-User Access Management — Add, Lock / Unlock & Remove (Admin Only)</h2>
+                    <p style="font-size:0.82rem; color:#475569; margin-top:0;">Administrator controls up to <strong>2 standard operator users</strong> (e.g., <code>user1</code> and <code>user2</code>). You can add up to 2 users, lock/unlock any user login, remove users, or change passwords.</p>
+
+                    <form id="adminAddTwoUserForm" style="background:#eff6ff; padding:0.85rem; border-radius:6px; border:1px solid #93c5fd; margin-bottom:1rem;">
+                        <div style="font-size:0.84rem; font-weight:700; color:var(--primary); margin-bottom:0.45rem;">Add Operator User (Maximum 2 Standard Users Allowed)</div>
+                        <div class="grid-3">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>User Name *</label>
+                                <input type="text" id="newOpName" placeholder="e.g., Operator User 1" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Login User ID *</label>
+                                <input type="text" id="newOpUserId" placeholder="e.g., user1" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Initial Password *</label>
+                                <input type="password" id="newOpPass" minlength="4" placeholder="Min 4 chars" required>
+                            </div>
+                        </div>
+                        <button type="submit" id="addTwoUserBtn" class="btn btn-success btn-sm" style="margin-top:0.65rem;">Save & Add Operator User</button>
+                    </form>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Role</th>
+                                <th>Name & User ID</th>
+                                <th>Status</th>
+                                <th>Password</th>
+                                <th>Lock / Remove</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersPasswordTableBody"></tbody>
+                    </table>
+
+                    <form id="adminChangePasswordForm" style="background:#f8fafc; padding:0.85rem; border-radius:6px; border:1px solid var(--border); margin-top:1rem;">
+                        <div style="font-size:0.84rem; font-weight:700; color:#334155; margin-bottom:0.45rem;">Change Password for Any Account</div>
+                        <div class="form-group">
+                            <label>Select Account *</label>
+                            <select id="adminPwdTargetUser" required onchange="onAdminTargetUserChange()"></select>
+                        </div>
+                        <div class="grid-3">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Current Password *</label>
+                                <input type="password" id="adminCurrentPassword" placeholder="Current password" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>New Password *</label>
+                                <input type="password" id="adminNewPassword" minlength="4" placeholder="New password (min 4)" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Confirm New Password *</label>
+                                <input type="password" id="adminConfirmPassword" minlength="4" placeholder="Confirm password" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-sm" style="margin-top:0.75rem;">Save Password Change</button>
+                    </form>
+
+                    <hr style="margin: 1.4rem 0; border: 0; border-top: 1px solid var(--border);">
+                    <h2>Society Official Logo & 400-Member Database Tools</h2>
+                    <div style="text-align: center; margin: 0.8rem 0;">
+                        <img class="society-logo login-logo app-logo-img" src="./img/logo.jpeg" alt="Current Logo">
+                    </div>
+                    <div class="form-group">
+                        <label>Upload Official Logo Image (.jpg, .jpeg, .png)</label>
+                        <input type="file" id="logoFileInput" accept="image/*">
+                    </div>
+                    <button class="btn btn-success" onclick="uploadLogoImage()">Save & Apply Official Logo</button>
+                    <button type="button" class="btn btn-secondary" style="margin-left:0.5rem;" onclick="populateUpTo400Members()">Fill Member Slots up to 400</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- MODAL 0: UNIVERSAL FULL-SCREEN STATEMENT / REGISTER VIEWER -->
+<div id="statementViewModal" class="modal-overlay" style="z-index: 1600;">
+    <div class="fullscreen-modal-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; border-bottom:1px solid var(--border); padding-bottom:0.65rem; margin-bottom:0.85rem;" class="no-print">
+            <h2 id="statementViewTitle" style="margin:0; border:none; padding:0;">Document & Statement Full View</h2>
+            <div class="section-actions">
+                <button type="button" class="btn btn-secondary btn-xs" onclick="adjustStatementZoom(-0.1)">Zoom -</button>
+                <span id="statementZoomLabel" style="font-size:0.78rem; font-weight:700; min-width:44px; text-align:center;">100%</span>
+                <button type="button" class="btn btn-secondary btn-xs" onclick="adjustStatementZoom(0.1)">Zoom +</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="printStatementViewModal()">Print This View</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="closeModal('statementViewModal')">Close</button>
+            </div>
+        </div>
+        <div id="statementViewBody" class="view-stage"></div>
+    </div>
+</div>
+
+<!-- MODAL 1: DUAL-COPY A4 PORTRAIT RECEIPT / PAYMENT VOUCHER -->
+<div id="receiptModal" class="modal-overlay" style="z-index: 1500;">
+    <div class="modal-card" style="max-width: 860px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;" class="no-print">
+            <strong style="color:var(--primary); font-size:0.92rem;">A4 Portrait Dual-Copy Voucher Preview (2 Equal Copies on 1 A4 Sheet)</strong>
+            <div class="section-actions">
+                <button type="button" class="btn btn-primary btn-sm" onclick="printSection('receiptModalBody', { orientation: 'portrait' })">Print Dual-Copy A4</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="closeModal('receiptModal')">Close</button>
+            </div>
+        </div>
+        <div id="receiptModalBody"></div>
+    </div>
+</div>
+
+<!-- MODAL 1B: PRINT / VIEW MEMBER REGISTRATION SLIP / CERTIFICATE -->
+<div id="memberRegSlipModal" class="modal-overlay" style="z-index: 1500;">
+    <div class="modal-card" style="max-width: 860px;">
+        <div id="printableMemberRegSlip" class="receipt-paper">
+            <div style="text-align:center; border-bottom:1.5px solid #1e3a8a; padding-bottom:0.6rem; margin-bottom:0.8rem;">
+                <img class="society-logo print-logo app-logo-img" src="./img/logo.jpeg" alt="Logo">
+                <h3 class="app-society-name" style="margin:0; font-size:1rem; color:#1e3a8a;">Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited</h3>
+                <p style="margin:2px 0; font-size:0.78rem; color:#15803d; font-weight:700;">Reg. No. - 19/27-1-83 | Malda, West Bengal — FOR AUDIT ONLY</p>
+                <span style="display:inline-block; background:#0f766e; color:white; padding:2px 12px; border-radius:4px; font-size:0.8rem; font-weight:bold; margin-top:4px;">MEMBER REGISTRATION ACKNOWLEDGEMENT & SCHEDULE SLIP</span>
+            </div>
+            <div id="memberRegSlipBody"></div>
+            <div class="print-user-footer print-audit-stamp"></div>
+        </div>
+        <div style="margin-top:1rem; display:flex; justify-content:flex-end; gap:0.6rem;" class="no-print">
+            <button type="button" class="btn btn-primary" onclick="printSection('printableMemberRegSlip', { orientation: 'portrait' })">Print Registration Slip</button>
+            <button type="button" class="btn btn-danger" onclick="closeModal('memberRegSlipModal')">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL 1C: FD / RD CERTIFICATE (PRINCIPAL & INTEREST APART) -->
+<div id="rdfdCertificateModal" class="modal-overlay" style="z-index: 1550;">
+    <div class="modal-card" style="max-width: 840px;">
+        <div id="printableRdfdCertificate" class="cert-frame">
+            <div style="text-align:center; border-bottom:2px solid #1e3a8a; padding-bottom:0.65rem; margin-bottom:0.85rem;">
+                <img class="society-logo print-logo app-logo-img" src="./img/logo.jpeg" alt="Logo">
+                <h3 class="app-society-name" style="margin:0; font-size:1.05rem; color:#1e3a8a;">Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited</h3>
+                <p style="margin:2px 0; font-size:0.78rem; color:#15803d; font-weight:700;">Reg. No. - 19/27-1-83 | Malda, West Bengal — STRICTLY FOR AUDIT &amp; INTERNAL RECORD ONLY</p>
+                <span id="rdfdCertBadge" style="display:inline-block; background:#1e3a8a; color:#ffffff; padding:3px 14px; border-radius:4px; font-size:0.82rem; font-weight:700; margin-top:5px;">DEPOSIT CERTIFICATE</span>
+            </div>
+            <div id="rdfdCertificateBody"></div>
+            <div class="print-user-footer print-audit-stamp"></div>
+        </div>
+        <div style="margin-top:1rem; display:flex; justify-content:flex-end; gap:0.6rem;" class="no-print">
+            <button type="button" class="btn btn-primary" onclick="printSection('printableRdfdCertificate', { orientation: 'portrait' })">Print Certificate</button>
+            <button type="button" class="btn btn-danger" onclick="closeModal('rdfdCertificateModal')">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL 1D: LOAN UPDATED STATEMENT & ADMIN LOAN NOC -->
+<div id="loanUpdatedModal" class="modal-overlay" style="z-index: 1550;">
+    <div class="modal-card" style="max-width: 920px;">
+        <div id="printableLoanUpdatedBox" class="receipt-paper">
+            <div style="text-align:center; border-bottom:2px solid #1e3a8a; padding-bottom:0.6rem; margin-bottom:0.8rem;">
+                <img class="society-logo print-logo app-logo-img" src="./img/logo.jpeg" alt="Logo">
+                <h3 class="app-society-name" style="margin:0; font-size:1.02rem; color:#1e3a8a;">Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited</h3>
+                <p style="margin:2px 0; font-size:0.78rem; color:#15803d; font-weight:700;">Reg. No. - 19/27-1-83 | Malda, West Bengal — STRICTLY FOR AUDIT ONLY</p>
+                <span id="loanUpdatedModalBadge" style="display:inline-block; background:#7c3aed; color:#ffffff; padding:2px 12px; border-radius:4px; font-size:0.8rem; font-weight:700; margin-top:4px;">LOAN UPDATED STATEMENT</span>
+            </div>
+            <div id="loanUpdatedModalBody"></div>
+            <div class="print-user-footer print-audit-stamp"></div>
+        </div>
+        <div style="margin-top:1rem; display:flex; justify-content:flex-end; gap:0.6rem;" class="no-print">
+            <button type="button" class="btn btn-primary" onclick="printSection('printableLoanUpdatedBox', { orientation: 'portrait' })">Print Statement / NOC</button>
+            <button type="button" class="btn btn-danger" onclick="closeModal('loanUpdatedModal')">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL 2: ADMINISTRATOR ONLY AMOUNT & DATE EDITOR -->
+<div id="adminEditModal" class="modal-overlay" style="z-index: 1550;">
+    <div class="modal-card" style="max-width: 580px;">
+        <h2>Administrator Amount, Date & Mode Modification</h2>
+        <p style="font-size:0.82rem; color:#dc2626; font-weight:600;">Security Rule: Any update, amount, or date change can only be performed by the Administrator.</p>
+        <form id="adminEditForm">
+            <input type="hidden" id="editTxId">
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="editTxDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Voucher No</label>
+                    <input type="text" id="editTxVoucher" required>
+                </div>
+                <div class="form-group">
+                    <label>Share Amount (₹)</label>
+                    <input type="number" id="editTxShare" min="0" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Thrift Fund (TF) Principal (₹)</label>
+                    <input type="number" id="editTxTF" min="0" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Thrift Fund (TF) Interest (₹)</label>
+                    <input type="number" id="editTxTfInt" min="0" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Savings Principal (₹)</label>
+                    <input type="number" id="editTxSavings" min="0" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Savings Interest (₹)</label>
+                    <input type="number" id="editTxSavInt" min="0" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Loan Principal (₹)</label>
+                    <input type="number" id="editTxLoanPrin" min="0" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Loan Interest / Penalty (₹)</label>
+                    <input type="number" id="editTxLoanInt" min="0" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Other Charges (₹)</label>
+                    <input type="number" id="editTxOther" min="0" step="0.01" required>
+                </div>
+                <div class="form-group" style="grid-column: span 2;">
+                    <label>Transaction Mode</label>
+                    <select id="editTxMode">
+                        <option value="CASH">CASH</option>
+                        <option value="UPI">UPI</option>
+                        <option value="BANK">BANK</option>
+                        <option value="CHEQUE">CHEQUE</option>
+                        <option value="NEFT/IMPS">NEFT/IMPS</option>
+                        <option value="LEDGER">LEDGER</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Narration / Audit Reason</label>
+                <input type="text" id="editTxNote" required>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:0.6rem; margin-top:1rem;">
+                <button type="submit" class="btn btn-success">Save Modified Record</button>
+                <button type="button" class="btn btn-danger" onclick="closeModal('adminEditModal')">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL 3: VIEW & PRINT SOCIETY / KYC DOCUMENT -->
+<div id="docPreviewModal" class="modal-overlay" style="z-index: 1650;">
+    <div class="modal-card" style="max-width: 880px;">
+        <div id="printableSingleSocietyDoc">
+            <div style="text-align:center; border-bottom:1.5px solid #1e3a8a; padding-bottom:0.5rem; margin-bottom:0.7rem;">
+                <img class="society-logo print-logo app-logo-img" src="./img/logo.jpeg" alt="Logo">
+                <h3 class="app-society-name" style="margin:0; font-size:0.98rem; color:#1e3a8a;">Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited</h3>
+                <p style="margin:2px 0; font-size:0.78rem; color:#15803d; font-weight:700;">Reg. No. - 19/27-1-83 | Malda — FOR AUDIT ONLY</p>
+            </div>
+            <h2 id="docModalTitle">Society Document Preview</h2>
+            <div id="docModalMeta" style="font-size:0.84rem; color:#475569; margin-bottom:0.8rem;"></div>
+            <div id="docModalContent" style="text-align:center; background:#f8fafc; padding:0.8rem; border:1px solid var(--border); border-radius:6px; max-height:62vh; overflow:auto;"></div>
+            <div class="print-user-footer print-audit-stamp"></div>
+        </div>
+        <div style="margin-top:1rem; display:flex; justify-content:flex-end; gap:0.6rem; flex-wrap:wrap;" class="no-print">
+            <button type="button" class="btn btn-accent btn-sm" onclick="openStatementViewModal('Document Full View (Audit Only)', 'printableSingleSocietyDoc', 'portrait')">View Full Screen</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="printSection('printableSingleSocietyDoc', { orientation: 'portrait' })">Print This Document</button>
+            <a id="docModalDownloadLink" class="btn btn-primary btn-sm" download>Download Document</a>
+            <button type="button" class="btn btn-danger btn-sm" onclick="closeModal('docPreviewModal')">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL 4: NON-BLOCKING CONFIRMATION DIALOG -->
+<div id="confirmModal" class="modal-overlay" style="z-index: 2500;">
+    <div class="modal-card" style="max-width: 480px;">
+        <h2 style="color: var(--primary);">Please Confirm</h2>
+        <p id="confirmModalMessage" style="font-size: 0.88rem; line-height: 1.5; color: #334155; white-space: pre-line; margin: 0.8rem 0 1.2rem;"></p>
+        <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
+            <button type="button" id="confirmOkBtn" class="btn btn-primary">Confirm</button>
+            <button type="button" id="confirmCancelBtn" class="btn btn-danger">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL 5: DESKTOP ICON & MULTI-BROWSER SHORTCUT SETUP -->
+<div id="desktopShortcutModal" class="modal-overlay" style="z-index: 2400;">
+    <div class="modal-card" style="max-width: 680px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:0.55rem; margin-bottom:0.85rem;">
+            <h2 style="margin:0; border:none; padding:0;">Set Desktop Icon & Multi-Browser App Shortcut</h2>
+            <button type="button" class="btn btn-danger btn-xs" onclick="closeModal('desktopShortcutModal')">Close</button>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:1rem; background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:0.85rem; margin-bottom:1rem;">
+            <img id="desktopIconPreviewImg" class="society-logo app-logo-img" src="./img/logo.jpeg" style="width:74px; height:74px; border:3px solid #15803d;" alt="Desktop Icon Preview">
+            <div style="font-size:0.83rem; line-height:1.45;">
+                <strong class="app-society-name" style="color:var(--primary); font-size:0.92rem;">Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited</strong><br>
+                <span>Current URL / File Path:</span><br>
+                <code id="currentAppUrlBox" style="font-size:0.75rem; background:#e2e8f0; padding:2px 6px; border-radius:4px; word-break:break-all; display:inline-block; margin-top:2px;"></code>
+            </div>
+        </div>
+
+        <div class="info-banner" style="margin-bottom:0.9rem;">
+            <strong>Option 1 — One-Click Browser App Install (Chrome / Edge / Brave):</strong>
+            <div style="margin-top:0.5rem; display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
+                <button type="button" id="pwaInstallPromptBtn" class="btn btn-success btn-sm" onclick="triggerPwaDesktopInstall()">Install App with Logo on Desktop</button>
+                <span id="pwaInstallHintText" style="font-size:0.78rem; color:#1e3a8a;">Creates a standalone desktop icon & app window with the Society logo.</span>
+            </div>
+        </div>
+
+        <div style="background:#f1f5f9; border:1px solid var(--border); border-radius:6px; padding:0.65rem 0.85rem; margin-bottom:0.85rem; display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;"><label for="shortcutBrowserSelect" style="margin:0; font-size:0.82rem; color:#0f172a;">Target Browser for Desktop Shortcut (Admin):</label><select id="shortcutBrowserSelect" style="width:260px; padding:0.38rem 0.55rem; font-size:0.82rem; font-weight:600;"><option value="DEFAULT">System Default Browser (Chrome / Edge / Firefox)</option><option value="CHROME">Google Chrome</option><option value="EDGE">Microsoft Edge</option><option value="FIREFOX">Mozilla Firefox</option></select></div><div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:6px; padding:0.85rem; margin-bottom:0.9rem; font-size:0.82rem;">
+            <strong style="color:#92400e;">Option 2 — Universal Desktop Icon & Shortcut Package (Works in ANY Browser: Chrome, Edge, Firefox, Safari, Opera):</strong>
+            <p style="margin:0.4rem 0 0.65rem; color:#78350f;">
+                Download the complete <strong>One-Click Windows Desktop Shortcut Installer (<code>.bat</code> — automatically generates the <code>.ico</code> logo icon and pins it to your Desktop for any default browser)</strong>, or download the standalone <code>.ico</code> / <code>.png</code> logo icon files:
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+                <button type="button" class="btn btn-warning btn-sm" onclick="downloadWindowsDesktopLauncher()">1-Click Desktop Shortcut Installer (.bat with Embedded Logo)</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="downloadSocietyIconIco()">Download Desktop Icon (.ico)</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="downloadSocietyIconPng()">Download Logo Icon (.png)</button>
+                <button type="button" class="btn btn-accent btn-sm" onclick="copyAppUrlToClipboard()">Copy App Link</button>
+            </div>
+        </div>
+
+        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:6px; padding:0.75rem; font-size:0.79rem; color:#334155;">
+            <strong>Quick Manual Steps for Any Browser:</strong>
+            <ul style="margin:0.35rem 0 0 1.2rem; padding:0; line-height:1.55;">
+                <li><strong>Windows (All Browsers — Chrome, Edge, Firefox, Brave, Opera):</strong> Click <strong>"1-Click Desktop Shortcut Installer (.bat with Embedded Logo)"</strong> above and run the downloaded file—it automatically extracts the Society Logo icon and creates the shortcut on your Desktop that opens in your chosen/default browser.</li>
+                <li><strong>Google Chrome / Microsoft Edge / Brave (App Window):</strong> Click the browser menu (<strong>⋮</strong> or <strong>⋯</strong>) &rarr; <strong>Cast, save, and share</strong> (or <strong>Apps</strong>) &rarr; <strong>Install page as app</strong> / <strong>Create shortcut</strong> (check <em>Open as window</em>). Your Society logo automatically becomes the desktop icon.</li>
+                <li><strong>Mac / Linux / Mobile Home Screen:</strong> Use <strong>Add to Dock / Add to Home Screen</strong> from your browser Share/Menu button—the Society logo is pre-configured as the Apple/Web App icon.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script src="./js/app.js"></script>
+</body>
+</html>
