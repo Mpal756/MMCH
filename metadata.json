@@ -1,0 +1,6 @@
+{
+  "name": "MMCH Cooperative Accounting & RD/FD System",
+  "description": "Malda Medical College and Hospital Employees Credit Cum Consumer Cooperative Society Limited - Accounting, Member Register, RD/FD, Loans, Vouchers & Final Accounts System (v41).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
