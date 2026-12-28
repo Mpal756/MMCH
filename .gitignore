@@ -6,3 +6,7 @@ coverage/
 *.log
 .env*
 !.env.example
+
+.aistudio/
+h --force
+public/json/seed-data.json
